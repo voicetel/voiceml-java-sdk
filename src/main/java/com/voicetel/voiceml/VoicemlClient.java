@@ -28,7 +28,11 @@ import com.voicetel.voiceml.resources.TranscriptionsResource;
 import com.voicetel.voiceml.resources.UsageRecordsResource;
 import com.voicetel.voiceml.resources.VoiceV1Resource;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.function.Function;
 
 /**
@@ -60,6 +64,16 @@ import java.util.function.Function;
  * }</pre>
  */
 public final class VoicemlClient {
+
+    private static final String BASE_PRODUCT = "base";
+    private static final String MESSAGING_PRODUCT = "messaging";
+    private static final String CONVERSATIONS_PRODUCT = "conversations";
+    private static final Map<String, String> CANONICAL_PRODUCT_HOSTS = Map.of(
+            "voice.twilio.com", BASE_PRODUCT,
+            "monitor.twilio.com", BASE_PRODUCT,
+            "pricing.twilio.com", BASE_PRODUCT,
+            "messaging.twilio.com", MESSAGING_PRODUCT,
+            "conversations.twilio.com", CONVERSATIONS_PRODUCT);
 
     private final Transport transport;
     private final Transport messagingTransport;
@@ -267,9 +281,11 @@ public final class VoicemlClient {
 
     /**
      * Fetch the page after {@code page} on a {@code /v1} list by following its
-     * {@code meta.next_page_url}. The link is followed only when it points at one of the configured
-     * hosts (base, Messaging Service or Conversations); otherwise {@link PaginationException} is
-     * raised and nothing is sent.
+     * {@code meta.next_page_url}. The link is followed when it points at one of the configured
+     * hosts (base, Messaging Service or Conversations), or at that product's canonical Twilio host.
+     * A canonical link is rewritten to the configured VoiceML product origin with its raw path and
+     * query unchanged. Every other foreign origin raises {@link PaginationException} and nothing
+     * is sent.
      *
      * @param page a page returned by a {@code list(...)} call
      * @param type the page's class
@@ -281,8 +297,8 @@ public final class VoicemlClient {
         if (link == null || link.isEmpty()) {
             return null;
         }
-        Transport t = transportForLink(link);
-        return t.decode(t.getLink(link), type);
+        PaginationLink target = resolvePaginationLink(link);
+        return target.transport.decode(target.transport.getLink(target.link), type);
     }
 
     /**
@@ -316,23 +332,79 @@ public final class VoicemlClient {
         return Pager.create(() -> firstPage, items,
                 p -> p.getMeta() == null ? null : p.getMeta().getNextPageUrl(),
                 link -> {
-                    Transport t = transportForLink(link);
-                    return t.decode(t.getLink(link), type);
+                    PaginationLink target = resolvePaginationLink(link);
+                    return target.transport.decode(target.transport.getLink(target.link), type);
                 });
     }
 
-    private Transport transportForLink(String link) {
+    private PaginationLink resolvePaginationLink(String link) {
         for (Transport t : new Transport[] {transport, messagingTransport, conversationsTransport}) {
             try {
                 t.resolveLink(link);
-                return t;
+                return new PaginationLink(t, link);
             } catch (PaginationException notThisHost) {
                 // try the next configured host
             }
         }
-        // Raises the descriptive error for the base host.
+
+        PaginationLink canonical = canonicalPaginationLink(link);
+        if (canonical != null) {
+            return canonical;
+        }
+
+        // Raises the descriptive error for the base host without sending the foreign URL anywhere.
         transport.resolveLink(link);
         throw new PaginationException("refusing to follow pagination link " + link);
+    }
+
+    private PaginationLink canonicalPaginationLink(String link) {
+        if (link == null) {
+            return null;
+        }
+        URI source;
+        try {
+            source = new URI(link);
+        } catch (URISyntaxException | IllegalArgumentException ex) {
+            return null;
+        }
+        String host = source.getHost() == null ? "" : source.getHost().toLowerCase(Locale.ROOT);
+        String product = CANONICAL_PRODUCT_HOSTS.get(host);
+        if (product == null || !"https".equalsIgnoreCase(source.getScheme())
+                || source.getRawUserInfo() != null || source.getRawFragment() != null
+                || (source.getPort() != -1 && source.getPort() != 443)) {
+            return null;
+        }
+
+        Transport target;
+        switch (product) {
+            case MESSAGING_PRODUCT:
+                target = messagingTransport;
+                break;
+            case CONVERSATIONS_PRODUCT:
+                target = conversationsTransport;
+                break;
+            default:
+                target = transport;
+                break;
+        }
+        URI base = URI.create(target.baseUrl());
+        StringBuilder rewritten = new StringBuilder()
+                .append(base.getScheme()).append("://").append(base.getRawAuthority())
+                .append(source.getRawPath());
+        if (source.getRawQuery() != null) {
+            rewritten.append('?').append(source.getRawQuery());
+        }
+        return new PaginationLink(target, rewritten.toString());
+    }
+
+    private static final class PaginationLink {
+        private final Transport transport;
+        private final String link;
+
+        private PaginationLink(Transport transport, String link) {
+            this.transport = transport;
+            this.link = link;
+        }
     }
 
     /** @return a new builder */
