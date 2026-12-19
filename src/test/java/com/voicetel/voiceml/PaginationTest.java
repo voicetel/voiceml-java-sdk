@@ -5,8 +5,16 @@ import com.voicetel.voiceml.models.Call;
 import com.voicetel.voiceml.models.CallList;
 import com.voicetel.voiceml.models.ConversationsV1Conversation;
 import com.voicetel.voiceml.models.ConversationsV1ConversationList;
+import com.voicetel.voiceml.models.ConversationsV1ServiceList;
 import com.voicetel.voiceml.models.ListCallsParams;
+import com.voicetel.voiceml.models.ListMonitorAlertsParams;
 import com.voicetel.voiceml.models.ListPageParams;
+import com.voicetel.voiceml.models.MessagingServiceList;
+import com.voicetel.voiceml.models.MetaPage;
+import com.voicetel.voiceml.models.MonitorV1AlertList;
+import com.voicetel.voiceml.models.PricingCountriesList;
+import com.voicetel.voiceml.models.VoiceV1ByocTrunkList;
+import com.voicetel.voiceml.models.VoiceV1Meta;
 import com.voicetel.voiceml.exceptions.ValidationException;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +22,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -148,6 +157,108 @@ class PaginationTest {
             assertThat(foreign.requests).isEmpty();
             assertThat(base.requests).isEmpty();
         }
+    }
+
+    @Test
+    void voiceCanonicalContinuationUsesTheConfiguredBaseOrigin() throws IOException {
+        try (MockHttp mock = new MockHttp()) {
+            assertCanonicalTwoPage(mock.client(0), mock,
+                    c -> c.voiceV1().byocTrunks().list(ListPageParams.builder().pageSize(1).build()),
+                    VoiceV1ByocTrunkList.class, "byoc_trunks", "{\"sid\":\"BY1\"}", "{\"sid\":\"BY2\"}",
+                    "https://voice.twilio.com/v1/ByocTrunks?PageSize=1&PageToken=PABY1&Page=1",
+                    "/v1/ByocTrunks", "PageSize=1&PageToken=PABY1&Page=1");
+        }
+    }
+
+    @Test
+    void monitorCanonicalContinuationUsesTheConfiguredBaseOrigin() throws IOException {
+        try (MockHttp mock = new MockHttp()) {
+            assertCanonicalTwoPage(mock.client(0), mock,
+                    c -> c.monitorV1().alerts().list(ListMonitorAlertsParams.builder().pageSize(1).build()),
+                    MonitorV1AlertList.class, "alerts", "{\"sid\":\"NO1\"}", "{\"sid\":\"NO2\"}",
+                    "https://monitor.twilio.com/v1/Alerts?PageSize=1&PageToken=PBNO1&Page=1",
+                    "/v1/Alerts", "PageSize=1&PageToken=PBNO1&Page=1");
+        }
+    }
+
+    @Test
+    void pricingCanonicalContinuationUsesTheConfiguredBaseOrigin() throws IOException {
+        try (MockHttp mock = new MockHttp()) {
+            assertCanonicalTwoPage(mock.client(0), mock,
+                    c -> c.pricing().v1().voice().countries().list(1),
+                    PricingCountriesList.class, "countries", "{\"iso_country\":\"US\"}",
+                    "{\"iso_country\":\"CA\"}",
+                    "https://pricing.twilio.com/v1/Voice/Countries?PageSize=1&PageToken=DNUS&Page=1",
+                    "/v1/Voice/Countries", "PageSize=1&PageToken=DNUS&Page=1");
+        }
+    }
+
+    @Test
+    void messagingAndConversationsCanonicalContinuationsKeepTheirProductRouting() throws IOException {
+        try (MockHttp base = new MockHttp(); MockHttp messaging = new MockHttp();
+                MockHttp conversations = new MockHttp()) {
+            VoicemlClient client = VoicemlClient.builder().accountSid(ACCOUNT).apiKey("k")
+                    .baseUrl(base.url()).messagingBaseUrl(messaging.url())
+                    .conversationsBaseUrl(conversations.url()).maxRetries(0).build();
+            assertCanonicalTwoPage(client, messaging, c -> c.messagingV1().services().list(1),
+                    MessagingServiceList.class, "services", "{\"sid\":\"MG1\"}", "{\"sid\":\"MG2\"}",
+                    "https://messaging.twilio.com/v1/Services?PageSize=1&PageToken=PTMG1&Page=1",
+                    "/v1/Services", "PageSize=1&PageToken=PTMG1&Page=1");
+
+            String token = "PTeyJvcmRlciI6bnVsbCwidG9rZW4iOiJleUpyWlhraU9pSkpVMkZoWVdGaFlXRmhZV0ZoWVdGaFlXRmhZV0ZoWVdGaFlXRmhZV0ZoWVdGaElpd2lhVzVrWlhnaU9uUnlkV1Y5In0=";
+            String encodedToken = token.substring(0, token.length() - 1) + "%3D";
+            assertCanonicalTwoPage(client, conversations,
+                    c -> c.conversationsV1().services().list(ListPageParams.builder().pageSize(1).build()),
+                    ConversationsV1ServiceList.class, "services", "{\"sid\":\"IS1\"}", "{\"sid\":\"IS2\"}",
+                    "https://conversations.twilio.com/v1/Services?PageSize=1&PageToken=" + encodedToken + "&Page=1",
+                    "/v1/Services", "PageSize=1&PageToken=" + encodedToken + "&Page=1");
+            assertThat(base.requests).isEmpty();
+        }
+    }
+
+    @Test
+    void canonicalPaginationAliasesRejectWrongSchemesPortsAndLookalikeHosts() throws IOException {
+        try (MockHttp mock = new MockHttp(); MockHttp foreign = new MockHttp()) {
+            VoicemlClient client = mock.client(0);
+            List<String> refused = List.of(
+                    "http://voice.twilio.com/v1/ByocTrunks?Page=1",
+                    "https://voice.twilio.com:444/v1/ByocTrunks?Page=1",
+                    "https://voice.twilio.com.evil.invalid/v1/ByocTrunks?Page=1",
+                    "https://user@voice.twilio.com/v1/ByocTrunks?Page=1",
+                    "https://voice.twilio.com@" + foreign.url().substring("http://".length())
+                            + "/v1/ByocTrunks?Page=1");
+            for (String link : refused) {
+                VoiceV1ByocTrunkList first = new VoiceV1ByocTrunkList();
+                VoiceV1Meta meta = new VoiceV1Meta();
+                meta.setNextPageUrl(link);
+                first.setMeta(meta);
+                assertThatThrownBy(() -> client.nextPage(first, VoiceV1ByocTrunkList.class))
+                        .isInstanceOf(PaginationException.class);
+            }
+            assertThat(mock.requests).isEmpty();
+            assertThat(foreign.requests).isEmpty();
+        }
+    }
+
+    private static <P extends MetaPage> void assertCanonicalTwoPage(
+            VoicemlClient client, MockHttp server, Function<VoicemlClient, P> list, Class<P> type,
+            String key, String firstItem, String secondItem, String next, String path, String query) {
+        server.respond(200, metaPage(key, firstItem, next))
+                .respond(200, metaPage(key, secondItem, null));
+        P first = list.apply(client);
+        P second = client.nextPage(first, type);
+        assertThat(second).isNotNull();
+        assertThat(client.nextPage(second, type)).isNull();
+        assertThat(server.requests).hasSize(2);
+        MockHttp.Req pageTwo = server.requests.get(1);
+        assertThat(pageTwo.rawPath).isEqualTo(path);
+        assertThat(pageTwo.rawQuery).isEqualTo(query);
+        assertThat(pageTwo.header("Authorization")).startsWith("Basic ");
+    }
+
+    private static String metaPage(String key, String item, String next) {
+        return "{\"" + key + "\":[" + item + "],\"meta\":{\"page_size\":1,\"next_page_url\":"
+                + (next == null ? "null" : "\"" + next + "\"") + "}}";
     }
 
     @Test
