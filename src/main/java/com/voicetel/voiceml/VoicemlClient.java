@@ -105,7 +105,12 @@ public final class VoicemlClient {
     private final DiagnosticsResource diagnostics;
 
     private VoicemlClient(ClientOptions options) {
-        this.transport = new Transport(options);
+        this(new Transport(options));
+    }
+
+    private VoicemlClient(Transport transport) {
+        ClientOptions options = transport.options();
+        this.transport = transport;
         // Conversations and Messaging Service ride their own product subdomains
         // (they share the /v1/Services path; the host is what disambiguates them).
         this.messagingTransport = transport.withBaseUrl(options.getMessagingBaseUrl());
@@ -134,6 +139,33 @@ public final class VoicemlClient {
         this.conversationsV1 = new ConversationsV1Resource(conversationsTransport);
         this.assistantsV1 = new AssistantsV1Resource(transport);
         this.diagnostics = new DiagnosticsResource(transport);
+    }
+
+    /**
+     * A client that sends the optional {@code Idempotency-Key} header on every {@code POST} to an
+     * operation that declares it (every {@code /2010-04-01} {@code POST} except the SIP Domain
+     * recording settings update); other requests are unchanged. The copy shares this client's
+     * configuration and HTTP connection pool.
+     *
+     * <p>After a completed request answers 2xx, 3xx or 4xx, a later request with the same key and
+     * identical body bytes can replay that response for up to 24 hours; reusing a key with a
+     * different body answers 409 (error code 20040). Keys are scoped to the account, not the URL,
+     * so use a distinct key for each logical operation. Replay state is local to the serving
+     * instance, and concurrent requests are not coalesced, so the header alone does not make a
+     * {@code POST} safe to retry. The SDK's {@code POST} retry policy is unchanged: only {@code 429}
+     * and connection failures where the request provably was not sent.
+     *
+     * <pre>{@code
+     * Call call = client.withIdempotencyKey("order-1042-call").calls().create(request);
+     * }</pre>
+     *
+     * @param key the replay key; must not be empty
+     * @return a client carrying the key
+     * @throws com.voicetel.voiceml.exceptions.ValidationException when {@code key} is {@code null}
+     *     or empty
+     */
+    public VoicemlClient withIdempotencyKey(String key) {
+        return new VoicemlClient(transport.withIdempotencyKey(key));
     }
 
     /** @return {@code /Accounts/{Sid}} (fetch and update your account) */

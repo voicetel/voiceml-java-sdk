@@ -9,11 +9,15 @@ public final class ListConversationsV1ServiceBindingsParams {
     private final String bindingType;
     private final String identity;
     private final Integer pageSize;
+    private final Integer page;
+    private final String pageToken;
 
     private ListConversationsV1ServiceBindingsParams(Builder b) {
         this.bindingType = b.bindingType;
         this.identity = b.identity;
         this.pageSize = b.pageSize;
+        this.page = b.page;
+        this.pageToken = b.pageToken;
     }
 
     public Map<String, Object> toQuery() {
@@ -21,6 +25,8 @@ public final class ListConversationsV1ServiceBindingsParams {
         if (bindingType != null) q.put("BindingType", bindingType);
         if (identity != null) q.put("Identity", identity);
         if (pageSize != null) q.put("PageSize", pageSize);
+        if (page != null) q.put("Page", page);
+        if (pageToken != null) q.put("PageToken", pageToken);
         return q;
     }
 
@@ -30,9 +36,15 @@ public final class ListConversationsV1ServiceBindingsParams {
         private String bindingType;
         private String identity;
         private Integer pageSize;
+        private Integer page;
+        private String pageToken;
         public Builder bindingType(String s) { this.bindingType = s; return this; }
         public Builder identity(String s) { this.identity = s; return this; }
         public Builder pageSize(Integer v) { this.pageSize = v; return this; }
+        /** {@code Page}: zero-based page number. */
+        public Builder page(Integer v) { this.page = v; return this; }
+        /** {@code PageToken} from a previous page's {@code next_page_url}. */
+        public Builder pageToken(String s) { this.pageToken = s; return this; }
         public ListConversationsV1ServiceBindingsParams build() {
             return new ListConversationsV1ServiceBindingsParams(this);
         }

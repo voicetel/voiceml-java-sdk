@@ -23,7 +23,7 @@ public final class VoiceV1ConnectionPoliciesResource extends BaseResource {
     }
 
     public VoiceV1ConnectionPolicyList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", "/v1/ConnectionPolicies", q, null),
                 VoiceV1ConnectionPolicyList.class);
     }

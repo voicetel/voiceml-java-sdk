@@ -67,6 +67,9 @@ public class Application {
     @JsonProperty("sms_status_callback")
     private String smsStatusCallback;
 
+    @JsonProperty("public_application_connect_enabled")
+    private Boolean publicApplicationConnectEnabled;
+
     public String getSid() { return sid; }
     public void setSid(String sid) { this.sid = sid; }
     public String getAccountSid() { return accountSid; }
@@ -107,4 +110,10 @@ public class Application {
     public void setMessageStatusCallback(String messageStatusCallback) { this.messageStatusCallback = messageStatusCallback; }
     public String getSmsStatusCallback() { return smsStatusCallback; }
     public void setSmsStatusCallback(String smsStatusCallback) { this.smsStatusCallback = smsStatusCallback; }
+
+    /** @return {@code public_application_connect_enabled}, the Twilio Connect marketplace flag, or {@code null} */
+    public Boolean getPublicApplicationConnectEnabled() { return publicApplicationConnectEnabled; }
+
+    /** @param v the {@code public_application_connect_enabled} field */
+    public void setPublicApplicationConnectEnabled(Boolean v) { this.publicApplicationConnectEnabled = v; }
 }

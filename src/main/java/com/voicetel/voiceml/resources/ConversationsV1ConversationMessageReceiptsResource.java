@@ -26,7 +26,7 @@ public final class ConversationsV1ConversationMessageReceiptsResource extends Ba
     }
 
     public ConversationsV1ConversationMessageReceiptList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", base(), q, null),
                 ConversationsV1ConversationMessageReceiptList.class);
     }

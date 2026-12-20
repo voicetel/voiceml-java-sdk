@@ -106,6 +106,7 @@ public final class Transport {
     private final ClientOptions options;
     private final HttpClient http;
     private final String baseUrlOverride;
+    private final String idempotencyKey;
 
     /**
      * Create a transport for the given options.
@@ -113,10 +114,11 @@ public final class Transport {
      * @param options validated client options
      */
     public Transport(ClientOptions options) {
-        this(options, null, null);
+        this(options, null, null, null);
     }
 
-    private Transport(ClientOptions options, HttpClient sharedHttp, String baseUrlOverride) {
+    private Transport(ClientOptions options, HttpClient sharedHttp, String baseUrlOverride,
+                      String idempotencyKey) {
         this.options = options;
         this.http = sharedHttp != null
                 ? sharedHttp
@@ -127,6 +129,7 @@ public final class Transport {
                                 .followRedirects(HttpClient.Redirect.NEVER)
                                 .build());
         this.baseUrlOverride = baseUrlOverride;
+        this.idempotencyKey = idempotencyKey;
     }
 
     /**
@@ -142,7 +145,54 @@ public final class Transport {
      * @return a transport bound to that URL
      */
     public Transport withBaseUrl(String baseUrl) {
-        return new Transport(options, this.http, Hosts.stripTrailingSlash(baseUrl));
+        return new Transport(options, this.http, Hosts.stripTrailingSlash(baseUrl), idempotencyKey);
+    }
+
+    /**
+     * Return a transport view that sends {@code Idempotency-Key: key} on every {@code POST} to an
+     * operation that declares the header (see {@link #acceptsIdempotencyKey(String, String)}),
+     * sharing this transport's {@link HttpClient}, base URL, auth and retry policy.
+     *
+     * @param key the replay key; must not be empty
+     * @return a transport carrying the key
+     * @throws ValidationException when {@code key} is {@code null} or empty
+     */
+    public Transport withIdempotencyKey(String key) {
+        if (key == null || key.isEmpty()) {
+            throw new ValidationException("Idempotency-Key must not be empty");
+        }
+        return new Transport(options, this.http, baseUrlOverride, key);
+    }
+
+    /**
+     * The {@code Idempotency-Key} this transport sends, or {@code null}.
+     *
+     * @return the key, or {@code null}
+     */
+    public String idempotencyKey() {
+        return idempotencyKey;
+    }
+
+    /**
+     * Whether an operation declares the optional {@code Idempotency-Key} request header: every
+     * {@code /2010-04-01} {@code POST} except the SIP Domain recording settings update
+     * ({@code POST /Accounts/{AccountSid}/SIP/Domains/{Sid}/Recording.json}).
+     *
+     * @param method the HTTP method
+     * @param path the request path, starting at {@code /2010-04-01}
+     * @return {@code true} when the header may be sent
+     */
+    static boolean acceptsIdempotencyKey(String method, String path) {
+        if (!"POST".equalsIgnoreCase(method) || path == null || !path.startsWith("/2010-04-01/")) {
+            return false;
+        }
+        String prefix = "/2010-04-01/Accounts/";
+        if (!path.startsWith(prefix)) {
+            return true;
+        }
+        String[] parts = path.substring(prefix.length()).split("/", -1);
+        return !(parts.length == 5 && parts[1].equals("SIP") && parts[2].equals("Domains")
+                && parts[4].equals("Recording.json"));
     }
 
     /**
@@ -280,7 +330,20 @@ public final class Transport {
      * @return the payload
      */
     public BinaryResponse fetchBytes(String path) {
-        return fetchBinary(path, "audio/*, */*");
+        return fetchBytes(path, null);
+    }
+
+    /**
+     * Authenticated {@code GET} of a binary payload (recording audio) with query parameters on the
+     * first request and {@code Accept: audio/*, *}{@code /*}. See
+     * {@link #fetchBinary(String, Map, String)}.
+     *
+     * @param path full, percent-encoded path
+     * @param query query parameters for the first request, or {@code null}
+     * @return the payload
+     */
+    public BinaryResponse fetchBytes(String path, Map<String, Object> query) {
+        return fetchBinary(path, query, "audio/*, */*");
     }
 
     /**
@@ -296,7 +359,21 @@ public final class Transport {
      * @return the payload
      */
     public BinaryResponse fetchBinary(String path, String accept) {
-        URI origin = resolvePath(path, null);
+        return fetchBinary(path, null, accept);
+    }
+
+    /**
+     * Authenticated {@code GET} of a binary payload with query parameters on the first request,
+     * following redirects as {@link #fetchBinary(String, String)} does. A redirect target is
+     * requested exactly as its {@code Location} names it.
+     *
+     * @param path full, percent-encoded path
+     * @param query query parameters for the first request, or {@code null}
+     * @param accept the {@code Accept} header
+     * @return the payload
+     */
+    public BinaryResponse fetchBinary(String path, Map<String, Object> query, String accept) {
+        URI origin = resolvePath(path, query);
         URI current = origin;
         boolean authenticated = true;
         for (int hop = 0; ; hop++) {
@@ -418,6 +495,9 @@ public final class Transport {
         if (authenticated) {
             b.header("Authorization", basicAuth());
         }
+        if (idempotencyKey != null && acceptsIdempotencyKey(method, operationPath(uri))) {
+            b.header("Idempotency-Key", idempotencyKey);
+        }
         HttpRequest.BodyPublisher publisher;
         if (body != null) {
             publisher = HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8);
@@ -437,6 +517,16 @@ public final class Transport {
                 b.method(m, publisher);
         }
         return b.build();
+    }
+
+    /** The request path from {@code /2010-04-01} on, so a base URL with a path prefix still matches. */
+    private static String operationPath(URI uri) {
+        String raw = uri.getRawPath();
+        if (raw == null) {
+            return null;
+        }
+        int i = raw.indexOf("/2010-04-01/");
+        return i < 0 ? raw : raw.substring(i);
     }
 
     private String basicAuth() {

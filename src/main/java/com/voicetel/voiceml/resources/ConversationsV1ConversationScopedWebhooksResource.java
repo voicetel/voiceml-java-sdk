@@ -30,7 +30,7 @@ public final class ConversationsV1ConversationScopedWebhooksResource extends Bas
     }
 
     public ConversationsV1ConversationScopedWebhookList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", base(), q, null),
                 ConversationsV1ConversationScopedWebhookList.class);
     }

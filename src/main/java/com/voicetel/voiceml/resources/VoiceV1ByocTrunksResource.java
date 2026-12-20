@@ -22,7 +22,7 @@ public final class VoiceV1ByocTrunksResource extends BaseResource {
     }
 
     public VoiceV1ByocTrunkList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", "/v1/ByocTrunks", q, null), VoiceV1ByocTrunkList.class);
     }
 

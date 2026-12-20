@@ -2,7 +2,7 @@
 
 The official Java client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/), VoiceTel's Twilio-compatible voice and messaging API, with typed Jackson models on the standard `java.net.http` transport.
 
-![Version](https://img.shields.io/badge/version-0.9.5-blue)
+![Version](https://img.shields.io/badge/version-0.9.8-blue)
 ![Java](https://img.shields.io/badge/java-11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
 [![CI](https://github.com/voicetel/voiceml-java-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/voicetel/voiceml-java-sdk/actions/workflows/ci.yml)
@@ -19,6 +19,7 @@ The official Java client for the [VoiceML REST API](https://voicetel.com/docs/ap
 - [Downloads and Diagnostics](#-downloads-and-diagnostics)
 - [Error Handling](#-error-handling)
 - [Retries and Rate Limits](#-retries-and-rate-limits)
+- [Idempotency Keys](#-idempotency-keys)
 - [Async Support](#-async-support)
 - [Migration from twilio-java](#-migration-from-twilio-java)
 - [Development](#-development)
@@ -46,23 +47,23 @@ The official Java client for the [VoiceML REST API](https://voicetel.com/docs/ap
 <dependency>
   <groupId>com.voicetel</groupId>
   <artifactId>voiceml</artifactId>
-  <version>0.9.5</version>
+  <version>0.9.8</version>
 </dependency>
 ```
 
 ### Gradle (Groovy DSL)
 
 ```groovy
-implementation 'com.voicetel:voiceml:0.9.5'
+implementation 'com.voicetel:voiceml:0.9.8'
 ```
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("com.voicetel:voiceml:0.9.5")
+implementation("com.voicetel:voiceml:0.9.8")
 ```
 
-Requires Java 11 or later. The latest release on Maven Central is 0.9.5. This README documents the `main` branch; its changes since 0.9.5, including the breaking ones, are listed under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
+Requires Java 11 or later. The latest release on Maven Central is 0.9.5. This README documents the `main` branch and the upcoming 0.9.8 release, so the installation examples above name 0.9.8; its changes since 0.9.5, including the breaking ones, are listed under **0.9.8** in [CHANGELOG.md](CHANGELOG.md).
 
 ## 🏁 Quickstart
 
@@ -243,7 +244,7 @@ CallList page = client.calls().list(ListCallsParams.builder()
 CallList next = client.nextPage(page, CallList.class);   // null on the last page
 ```
 
-The `/v1` lists (Conversations, Messaging Service, Voice v1, Assistants, Pricing) carry their links in `meta.next_page_url`. Most of them accept only `PageSize`, so passing `Page` or `PageToken` raises `ValidationException`. Follow the link with `client.nextPage(page, Type.class)` or `client.paginate(firstPage, Type.class, Type::getItems)`. The SDK follows an absolute link only when it points at the configured host that served the page. A link to any other host raises `PaginationException`, and no credentials are sent there.
+The `/v1` and `/v2` lists (Conversations, Messaging Service, Voice v1, Monitor, Assistants, Pricing) carry their links in `meta.next_page_url`. The Voice, Pricing, Conversations and Monitor lists accept `Page`, `PageSize` and `PageToken`; the Assistants lists accept only `PageSize`, so passing `Page` or `PageToken` there raises `ValidationException`. Follow the link with `client.nextPage(page, Type.class)` or `client.paginate(firstPage, Type.class, Type::getItems)`. The SDK follows an absolute link only when it points at the configured host that served the page. A link to any other host raises `PaginationException`, and no credentials are sent there.
 
 ## 🔏 Webhook Signatures
 
@@ -353,6 +354,18 @@ VoicemlClient patient = VoicemlClient.builder()
         .maxRetries(4)
         .timeout(Duration.ofSeconds(60))
         .build();
+```
+
+## 🔐 Idempotency Keys
+
+Every `/2010-04-01` `POST` except the SIP Domain recording settings update accepts an optional `Idempotency-Key` header. `client.withIdempotencyKey(key)` returns a client that sends it on those requests; every other request, and the original client, are unchanged. After a completed request answers 2xx, 3xx or 4xx, a later request with the same key and identical body can replay that response for up to 24 hours, and reusing the key with a different body answers 409 (error code 20040). Keys are scoped to the account, so use a distinct key for each logical operation. The header alone does not make a `POST` safe to retry, and the retry policy above is unchanged. An empty key raises `ValidationException`.
+
+```java
+Call call = client.withIdempotencyKey("order-1042-call").calls().create(CreateCallRequest.builder()
+        .to("+14155550100")
+        .from("+14155550101")
+        .url("https://example.com/twiml")
+        .build());
 ```
 
 ## ⚡ Async Support

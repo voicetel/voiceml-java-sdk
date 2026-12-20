@@ -14,6 +14,7 @@ import com.voicetel.voiceml.models.ParticipantList;
 import com.voicetel.voiceml.models.Recording;
 import com.voicetel.voiceml.models.RecordingList;
 import com.voicetel.voiceml.models.StartConferenceRecordingRequest;
+import com.voicetel.voiceml.models.UpdateConferenceRequest;
 import com.voicetel.voiceml.models.UpdateParticipantRequest;
 import com.voicetel.voiceml.models.UpdateRecordingRequest;
 
@@ -67,6 +68,21 @@ public final class ConferencesResource extends BaseResource {
 
     public Conference end(String conferenceSid) {
         return end(conferenceSid, null);
+    }
+
+    /**
+     * {@code POST /Conferences/{Sid}}: end the conference and/or announce to it. Only the fields
+     * set on {@code body} are sent; {@code Status} is optional.
+     *
+     * @param conferenceSid the conference SID
+     * @param body the update
+     * @return the conference
+     */
+    public Conference update(String conferenceSid, UpdateConferenceRequest body) {
+        return decode(
+                transport.request(
+                        "POST", accountPath("Conferences", conferenceSid), null, body.toForm()),
+                Conference.class);
     }
 
     // --- Participants ---

@@ -23,7 +23,7 @@ public final class ConversationsV1ConversationsResource extends BaseResource {
     }
 
     public ConversationsV1ConversationList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", "/v1/Conversations", q, null),
                 ConversationsV1ConversationList.class);
     }

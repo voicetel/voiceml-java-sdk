@@ -4,6 +4,7 @@ import com.voicetel.voiceml.Pager;
 import com.voicetel.voiceml.Transport;
 import com.voicetel.voiceml.models.ListNotificationsParams;
 import com.voicetel.voiceml.models.Notification;
+import com.voicetel.voiceml.models.NotificationFetch;
 import com.voicetel.voiceml.models.NotificationsList;
 
 import java.util.Map;
@@ -54,9 +55,9 @@ public final class NotificationsResource extends BaseResource {
      * @param notificationSid the notification SID
      * @return the notification
      */
-    public Notification get(String notificationSid) {
+    public NotificationFetch get(String notificationSid) {
         return decode(
                 transport.request("GET", accountPath("Notifications", notificationSid), null, null),
-                Notification.class);
+                NotificationFetch.class);
     }
 }

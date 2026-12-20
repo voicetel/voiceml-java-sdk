@@ -42,6 +42,7 @@ public class Queue {
     public void setFriendlyName(String friendlyName) { this.friendlyName = friendlyName; }
     public Integer getCurrentSize() { return currentSize; }
     public void setCurrentSize(Integer currentSize) { this.currentSize = currentSize; }
+    /** @return {@code max_size}: the maximum calls in the queue (default 1000, maximum 5000) */
     public Integer getMaxSize() { return maxSize; }
     public void setMaxSize(Integer maxSize) { this.maxSize = maxSize; }
     public Integer getAverageWaitTime() { return averageWaitTime; }

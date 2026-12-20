@@ -23,7 +23,7 @@ public final class ConversationsV1CredentialsResource extends BaseResource {
     }
 
     public ConversationsV1CredentialList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", "/v1/Credentials", q, null),
                 ConversationsV1CredentialList.class);
     }

@@ -30,7 +30,7 @@ public final class ConversationsV1ConversationParticipantsResource extends BaseR
     }
 
     public ConversationsV1ConversationParticipantList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", base(), q, null),
                 ConversationsV1ConversationParticipantList.class);
     }

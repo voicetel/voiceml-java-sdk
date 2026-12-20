@@ -22,6 +22,7 @@ public class VoiceV1DialingPermissionsCountry {
     @JsonProperty("url") private String url;
 
     public String getContinent() { return continent; }
+    /** @return {@code country_codes}; {@code null} when the server sends {@code null} */
     public List<String> getCountryCodes() { return countryCodes; }
     public Boolean getHighRiskSpecialNumbersEnabled() { return highRiskSpecialNumbersEnabled; }
     public Boolean getHighRiskTollfraudNumbersEnabled() { return highRiskTollfraudNumbersEnabled; }
@@ -32,7 +33,7 @@ public class VoiceV1DialingPermissionsCountry {
     public String getUrl() { return url; }
 
     public void setContinent(String v) { this.continent = v; }
-    public void setCountryCodes(List<String> v) { this.countryCodes = v != null ? v : new ArrayList<>(); }
+    public void setCountryCodes(List<String> v) { this.countryCodes = v; }
     public void setHighRiskSpecialNumbersEnabled(Boolean v) { this.highRiskSpecialNumbersEnabled = v; }
     public void setHighRiskTollfraudNumbersEnabled(Boolean v) { this.highRiskTollfraudNumbersEnabled = v; }
     public void setIsoCode(String v) { this.isoCode = v; }
