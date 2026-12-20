@@ -63,7 +63,7 @@ implementation 'com.voicetel:voiceml:0.9.8'
 implementation("com.voicetel:voiceml:0.9.8")
 ```
 
-Requires Java 11 or later. The latest release on Maven Central is 0.9.5. This README documents the `main` branch and the upcoming 0.9.8 release, so the installation examples above name 0.9.8; its changes since 0.9.5, including the breaking ones, are listed under **0.9.8** in [CHANGELOG.md](CHANGELOG.md).
+Requires Java 11 or later. The latest release on Maven Central is 0.9.8. Changes since 0.9.5, including the breaking ones, are listed under **0.9.8** in [CHANGELOG.md](CHANGELOG.md).
 
 ## 🏁 Quickstart
 
