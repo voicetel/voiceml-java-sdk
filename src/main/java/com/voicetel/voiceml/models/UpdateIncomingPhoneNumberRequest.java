@@ -18,6 +18,7 @@ public final class UpdateIncomingPhoneNumberRequest {
     private final String voiceApplicationSid;
     private final String statusCallback;
     private final String statusCallbackMethod;
+    private final Boolean voiceCallerIdLookup;
 
     private UpdateIncomingPhoneNumberRequest(Builder b) {
         this.voiceUrl = b.voiceUrl;
@@ -32,6 +33,7 @@ public final class UpdateIncomingPhoneNumberRequest {
         this.voiceApplicationSid = b.voiceApplicationSid;
         this.statusCallback = b.statusCallback;
         this.statusCallbackMethod = b.statusCallbackMethod;
+        this.voiceCallerIdLookup = b.voiceCallerIdLookup;
     }
 
     /** @return the form fields, keyed by wire name; unset values are omitted */
@@ -49,6 +51,7 @@ public final class UpdateIncomingPhoneNumberRequest {
         if (voiceApplicationSid != null) m.put("VoiceApplicationSid", voiceApplicationSid);
         if (statusCallback != null) m.put("StatusCallback", statusCallback);
         if (statusCallbackMethod != null) m.put("StatusCallbackMethod", statusCallbackMethod);
+        if (voiceCallerIdLookup != null) m.put("VoiceCallerIdLookup", voiceCallerIdLookup);
         return m;
     }
 
@@ -112,6 +115,11 @@ public final class UpdateIncomingPhoneNumberRequest {
         return statusCallbackMethod;
     }
 
+    /** @return the {@code VoiceCallerIdLookup} value, or {@code null} when unset */
+    public Boolean getVoiceCallerIdLookup() {
+        return voiceCallerIdLookup;
+    }
+
     /** @return a new builder */
     public static Builder builder() {
         return new Builder();
@@ -131,6 +139,7 @@ public final class UpdateIncomingPhoneNumberRequest {
         private String voiceApplicationSid;
         private String statusCallback;
         private String statusCallbackMethod;
+        private Boolean voiceCallerIdLookup;
 
         /** Create an empty builder; prefer {@link UpdateIncomingPhoneNumberRequest#builder()}. */
         public Builder() {
@@ -243,6 +252,15 @@ public final class UpdateIncomingPhoneNumberRequest {
          */
         public Builder statusCallbackMethod(String v) {
             this.statusCallbackMethod = v;
+            return this;
+        }
+
+        /**
+         * @param v {@code VoiceCallerIdLookup}: CNAM caller-ID lookup flag
+         * @return this builder
+         */
+        public Builder voiceCallerIdLookup(Boolean v) {
+            this.voiceCallerIdLookup = v;
             return this;
         }
 

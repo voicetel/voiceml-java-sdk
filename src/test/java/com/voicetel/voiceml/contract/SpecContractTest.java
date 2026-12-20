@@ -221,8 +221,9 @@ class SpecContractTest {
         for (boolean reduced : new boolean[] {false, true}) {
             CAPTURED.clear();
             Throwable error = null;
+            Object out = null;
             try {
-                Object out = m.invoke(res, dummyArgs(m, bools, reduced));
+                out = m.invoke(res, dummyArgs(m, bools, reduced));
                 if (out instanceof Pager<?>) {
                     for (Object ignored : (Pager<?>) out) {
                         // drain the (single-page) mock list
@@ -245,6 +246,10 @@ class SpecContractTest {
             for (Captured c : CAPTURED) {
                 SpecModel.Op op = check(label, expectedHost, c);
                 Type rt = m.getGenericReturnType();
+                if (rt instanceof java.lang.reflect.TypeVariable<?> && out != null) {
+                    // A generic resource (Pricing countries) returns T: audit the decoded class.
+                    rt = out.getClass();
+                }
                 if (op != null && error == null && rt != void.class && !(rt instanceof ParameterizedType
                         && ((ParameterizedType) rt).getRawType() == Pager.class)) {
                     returnTypes.computeIfAbsent(op.id(), k -> new LinkedHashMap<>()).putIfAbsent(rt, label);
@@ -522,6 +527,128 @@ class SpecContractTest {
             }
         }
         assertThat(drift).as("response fields missing from, or not in, the SDK models").isEmpty();
+    }
+
+    /**
+     * Every response property the spec declares nullable ({@code type: [T, "null"]}) must survive a
+     * JSON {@code null}: the SDK model field decodes to {@code null}, not to a primitive default or
+     * an empty collection.
+     */
+    @Test
+    void nullableResponseFieldsDecodeNull() {
+        List<String> gaps = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        int[] checked = {0};
+        for (SpecModel.Op op : spec.ops) {
+            JsonNode schema = op.successJsonSchema(spec);
+            Map<Type, String> types = returnTypes.get(op.id());
+            if (schema == null || types == null) {
+                continue;
+            }
+            for (Type t : types.keySet()) {
+                nullGaps(schema, t, op.operationId + " → " + typeName(t), gaps, seen, checked, 0);
+            }
+        }
+        System.out.println("[contract] nullable response fields checked: " + checked[0]);
+        assertThat(checked[0]).as("nullable response fields checked").isGreaterThan(100);
+        assertThat(gaps).as("nullable response fields that do not decode JSON null to null").isEmpty();
+    }
+
+    private static final ObjectMapper DECODER = com.fasterxml.jackson.databind.json.JsonMapper.builder()
+            .disable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .enable(com.fasterxml.jackson.databind.DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE)
+            .build();
+
+    private static boolean nullable(JsonNode rawSchema) {
+        JsonNode s = spec.deref(rawSchema);
+        if (s == null) {
+            return false;
+        }
+        JsonNode t = s.get("type");
+        if (t != null && t.isArray()) {
+            for (JsonNode v : t) {
+                if ("null".equals(v.asText())) {
+                    return true;
+                }
+            }
+        }
+        for (String key : new String[] {"oneOf", "anyOf"}) {
+            for (JsonNode branch : s.path(key)) {
+                if ("null".equals(spec.deref(branch).path("type").asText())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void nullGaps(JsonNode rawSchema, Type javaType, String where, List<String> gaps,
+                                 Set<String> seen, int[] checked, int depth) {
+        if (depth > 8) {
+            return;
+        }
+        Class<?> raw = javaType instanceof Class<?> ? (Class<?>) javaType
+                : javaType instanceof ParameterizedType ? (Class<?>) ((ParameterizedType) javaType).getRawType()
+                : Object.class;
+        if (Map.class.isAssignableFrom(raw) || raw == Object.class || JsonNode.class.isAssignableFrom(raw)) {
+            return;
+        }
+        JsonNode schema = bestBranch(rawSchema, raw);
+        List<String> types = SpecModel.types(schema);
+        if (types.contains("array") || List.class.isAssignableFrom(raw)) {
+            if (javaType instanceof ParameterizedType && schema.has("items")) {
+                nullGaps(schema.get("items"), ((ParameterizedType) javaType).getActualTypeArguments()[0],
+                        where + "[]", gaps, seen, checked, depth + 1);
+            }
+            return;
+        }
+        if (!schema.has("properties") || !raw.getPackageName().startsWith("com.voicetel.voiceml.models")) {
+            return;
+        }
+        if (!seen.add(raw.getName() + "@" + schema.path("properties").size())) {
+            return;
+        }
+        Map<String, Type> fields = jsonFields(raw);
+        Iterator<String> names = schema.path("properties").fieldNames();
+        while (names.hasNext()) {
+            String prop = names.next();
+            if (!fields.containsKey(prop)) {
+                continue;
+            }
+            JsonNode propSchema = schema.path("properties").get(prop);
+            if (nullable(propSchema)) {
+                checked[0]++;
+                String decoded = decodeNull(raw, prop);
+                if (decoded != null) {
+                    gaps.add(where + ": " + raw.getSimpleName() + "." + prop + " decodes JSON null to " + decoded);
+                }
+            }
+            nullGaps(propSchema, fields.get(prop), where + "." + prop, gaps, seen, checked, depth + 1);
+        }
+    }
+
+    /** @return {@code null} when {@code {"prop": null}} leaves the field {@code null}, else a description */
+    private static String decodeNull(Class<?> raw, String prop) {
+        try {
+            Object v = DECODER.readValue("{\"" + prop + "\":null}", raw);
+            for (Class<?> k = raw; k != null && k != Object.class; k = k.getSuperclass()) {
+                for (java.lang.reflect.Field f : k.getDeclaredFields()) {
+                    com.fasterxml.jackson.annotation.JsonProperty jp =
+                            f.getAnnotation(com.fasterxml.jackson.annotation.JsonProperty.class);
+                    if (jp != null && jp.value().equals(prop)) {
+                        if (f.getType().isPrimitive()) {
+                            return "primitive " + f.getType().getName();
+                        }
+                        f.setAccessible(true);
+                        Object got = f.get(v);
+                        return got == null ? null : String.valueOf(got);
+                    }
+                }
+            }
+            return "no field";
+        } catch (IOException | ReflectiveOperationException ex) {
+            return "decode failure " + ex;
+        }
     }
 
     private static String typeName(Type t) {

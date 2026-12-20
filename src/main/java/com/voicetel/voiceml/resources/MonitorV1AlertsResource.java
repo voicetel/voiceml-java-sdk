@@ -22,8 +22,8 @@ public final class MonitorV1AlertsResource extends BaseResource {
 
     /**
      * {@code GET /v1/Alerts}: failure events in the Alert shape, without request/response detail.
-     * A single page is served; {@code PageSize} (default 50, capped at 1000) limits it, and
-     * {@code meta.next_page_url} is always {@code null}.
+     * Newest first, paged by {@code Page} ({@code PageSize} default 50, capped at 1000); a full
+     * page links the next one in {@code meta.next_page_url}.
      *
      * @param params filters ({@code LogLevel}, {@code StartDate}, {@code EndDate}) and paging, or
      *     {@code null}
@@ -40,8 +40,7 @@ public final class MonitorV1AlertsResource extends BaseResource {
     }
 
     /**
-     * Lazily iterate the alerts page. The server serves a single page, so the pager yields it and
-     * stops; it is here so alerts compose like every other list.
+     * Lazily iterate the alerts, following {@code meta.next_page_url} from page to page.
      *
      * @param params filters and paging, or {@code null}
      * @return the pager

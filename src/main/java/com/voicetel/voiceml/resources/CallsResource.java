@@ -16,6 +16,7 @@ import com.voicetel.voiceml.models.ListCallsParams;
 import com.voicetel.voiceml.models.ListNotificationsParams;
 import com.voicetel.voiceml.models.ListPageParams;
 import com.voicetel.voiceml.models.Notification;
+import com.voicetel.voiceml.models.NotificationFetch;
 import com.voicetel.voiceml.models.NotificationsList;
 import com.voicetel.voiceml.models.Recording;
 import com.voicetel.voiceml.models.RecordingList;
@@ -441,14 +442,14 @@ public final class CallsResource extends BaseResource {
      * @param notificationSid the notification SID
      * @return the notification
      */
-    public Notification getNotification(String callSid, String notificationSid) {
+    public NotificationFetch getNotification(String callSid, String notificationSid) {
         return decode(
                 transport.request(
                         "GET",
                         accountPath("Calls", callSid, "Notifications", notificationSid),
                         null,
                         null),
-                Notification.class);
+                NotificationFetch.class);
     }
 
     /**

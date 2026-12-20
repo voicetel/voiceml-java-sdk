@@ -34,7 +34,7 @@ public final class ConversationsV1ServiceConversationParticipantsResource extend
     }
 
     public ConversationsV1ServiceConversationParticipantList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", base(), q, null),
                 ConversationsV1ServiceConversationParticipantList.class);
     }

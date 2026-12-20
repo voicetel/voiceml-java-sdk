@@ -80,8 +80,27 @@ public final class RecordingsResource extends BaseResource {
      * @return the audio
      */
     public RecordingAudio getAudio(String recordingSid) {
+        return getAudio(recordingSid, null);
+    }
+
+    /**
+     * Fetch the WAV audio for a recording in a chosen channel presentation, with the delivery
+     * shapes of {@link #getAudio(String)}.
+     *
+     * @param recordingSid the recording SID
+     * @param requestedChannels {@code RequestedChannels}: {@code 2} serves the dual-channel file
+     *     (400 / 16113 when the recording has none), {@code 1} a mono downmix; {@code null} or any
+     *     other integer serves the presentation the recording was created with
+     * @return the audio
+     */
+    public RecordingAudio getAudio(String recordingSid, Integer requestedChannels) {
+        Map<String, Object> q = null;
+        if (requestedChannels != null) {
+            q = new java.util.LinkedHashMap<>();
+            q.put("RequestedChannels", requestedChannels);
+        }
         Transport.BinaryResponse resp =
-                transport.fetchBytes(accountPathWithSuffix(".wav", "Recordings", recordingSid));
+                transport.fetchBytes(accountPathWithSuffix(".wav", "Recordings", recordingSid), q);
         return new RecordingAudio(
                 recordingSid, resp.getContent(), resp.getContentType(), resp.isViaRedirect());
     }

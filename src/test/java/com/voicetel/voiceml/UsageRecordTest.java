@@ -15,7 +15,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Contract and wire coverage for the open Usage category shape in canonical 0.9.7. */
+/** Contract and wire coverage for the open Usage category shape in canonical 0.9.8. */
 class UsageRecordTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -30,7 +30,7 @@ class UsageRecordTest {
             spec = MAPPER.readTree(in);
         }
 
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.7");
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.8");
         JsonNode category = spec.path("components").path("schemas").path("UsageRecord")
                 .path("properties").path("category");
         assertThat(category.path("type").toString()).isEqualTo("[\"string\",\"null\"]");

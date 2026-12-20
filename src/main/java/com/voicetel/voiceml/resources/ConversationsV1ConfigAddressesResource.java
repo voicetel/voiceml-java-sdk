@@ -23,7 +23,7 @@ public final class ConversationsV1ConfigAddressesResource extends BaseResource {
     }
 
     public ConversationsV1ConfigAddressList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", "/v1/Configuration/Addresses", q, null),
                 ConversationsV1ConfigAddressList.class);
     }

@@ -9,11 +9,15 @@ public final class ListConversationsV1ParticipantConversationsParams {
     private final String identity;
     private final String address;
     private final Integer pageSize;
+    private final Integer page;
+    private final String pageToken;
 
     private ListConversationsV1ParticipantConversationsParams(Builder b) {
         this.identity = b.identity;
         this.address = b.address;
         this.pageSize = b.pageSize;
+        this.page = b.page;
+        this.pageToken = b.pageToken;
     }
 
     public Map<String, Object> toQuery() {
@@ -21,6 +25,8 @@ public final class ListConversationsV1ParticipantConversationsParams {
         if (identity != null) q.put("Identity", identity);
         if (address != null) q.put("Address", address);
         if (pageSize != null) q.put("PageSize", pageSize);
+        if (page != null) q.put("Page", page);
+        if (pageToken != null) q.put("PageToken", pageToken);
         return q;
     }
 
@@ -30,9 +36,15 @@ public final class ListConversationsV1ParticipantConversationsParams {
         private String identity;
         private String address;
         private Integer pageSize;
+        private Integer page;
+        private String pageToken;
         public Builder identity(String s) { this.identity = s; return this; }
         public Builder address(String s) { this.address = s; return this; }
         public Builder pageSize(Integer v) { this.pageSize = v; return this; }
+        /** {@code Page}: zero-based page number. */
+        public Builder page(Integer v) { this.page = v; return this; }
+        /** {@code PageToken} from a previous page's {@code next_page_url}. */
+        public Builder pageToken(String s) { this.pageToken = s; return this; }
         public ListConversationsV1ParticipantConversationsParams build() {
             return new ListConversationsV1ParticipantConversationsParams(this);
         }

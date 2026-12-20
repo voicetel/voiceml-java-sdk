@@ -31,6 +31,7 @@ public final class UpdateAccountRequest {
     private final String awsSecretAccessKey;
     private final String awsKmsKeyId;
     private final List<String> allowCidr;
+    private final Boolean retentionBackupEnabled;
 
     private UpdateAccountRequest(Builder b) {
         this.friendlyName = b.friendlyName;
@@ -53,6 +54,7 @@ public final class UpdateAccountRequest {
         this.awsSecretAccessKey = b.awsSecretAccessKey;
         this.awsKmsKeyId = b.awsKmsKeyId;
         this.allowCidr = b.allowCidr == null ? null : List.copyOf(b.allowCidr);
+        this.retentionBackupEnabled = b.retentionBackupEnabled;
     }
 
     /** @return the JSON body properties, keyed by wire name; unset values are omitted */
@@ -78,6 +80,7 @@ public final class UpdateAccountRequest {
         if (awsSecretAccessKey != null) m.put("AwsSecretAccessKey", awsSecretAccessKey);
         if (awsKmsKeyId != null) m.put("AwsKmsKeyId", awsKmsKeyId);
         if (allowCidr != null) m.put("AllowCidr", allowCidr);
+        if (retentionBackupEnabled != null) m.put("RetentionBackupEnabled", retentionBackupEnabled);
         return m;
     }
 
@@ -181,6 +184,11 @@ public final class UpdateAccountRequest {
         return allowCidr;
     }
 
+    /** @return the {@code RetentionBackupEnabled} value, or {@code null} when unset */
+    public Boolean getRetentionBackupEnabled() {
+        return retentionBackupEnabled;
+    }
+
     /** @return a new builder */
     public static Builder builder() {
         return new Builder();
@@ -208,6 +216,7 @@ public final class UpdateAccountRequest {
         private String awsSecretAccessKey;
         private String awsKmsKeyId;
         private List<String> allowCidr;
+        private Boolean retentionBackupEnabled;
 
         /** Create an empty builder; prefer {@link UpdateAccountRequest#builder()}. */
         public Builder() {
@@ -391,6 +400,15 @@ public final class UpdateAccountRequest {
          */
         public Builder allowCidr(List<String> v) {
             this.allowCidr = v;
+            return this;
+        }
+
+        /**
+         * @param v {@code RetentionBackupEnabled}: VoiceML extension: upload each call, message, recording and payment record to the account's S3 bucket before retention deletes it; takes effect only when the {@code Aws*} fields are complete (default {@code false})
+         * @return this builder
+         */
+        public Builder retentionBackupEnabled(Boolean v) {
+            this.retentionBackupEnabled = v;
             return this;
         }
 

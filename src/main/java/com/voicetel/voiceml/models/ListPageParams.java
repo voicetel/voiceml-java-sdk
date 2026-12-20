@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * Shared {@code Page} / {@code PageSize} / {@code PageToken} query parameters for list endpoints.
  *
- * <p>Most {@code /v1} lists accept only {@code PageSize}; their resources send
+ * <p>The Assistants {@code /v1} lists accept only {@code PageSize}; their resources send
  * {@link #toPageSizeQuery()}, which rejects {@code Page} / {@code PageToken} instead of sending keys
  * the endpoint does not declare. Follow {@code meta.next_page_url} with
  * {@code VoicemlClient.nextPage(...)} to move between their pages.

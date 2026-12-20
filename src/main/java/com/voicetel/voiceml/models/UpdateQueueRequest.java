@@ -30,6 +30,7 @@ public final class UpdateQueueRequest {
         private Integer maxSize;
 
         public Builder friendlyName(String s) { this.friendlyName = s; return this; }
+        /** {@code MaxSize}: maximum calls in the queue (1-5000); omitted leaves it unchanged. */
         public Builder maxSize(Integer v) { this.maxSize = v; return this; }
 
         public UpdateQueueRequest build() {

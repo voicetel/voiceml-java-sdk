@@ -5,6 +5,62 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 [Semantic Versioning](https://semver.org/). Earlier releases are described on the
 [GitHub Releases](https://github.com/voicetel/voiceml-java-sdk/releases) page.
 
+## [0.9.8] - 2026-12-20
+
+Rebuilt against canonical OpenAPI 0.9.8 (346 operations). 0.9.6 and 0.9.7 were never released, so
+their changes ship here too.
+
+### Added
+
+- `ConferencesResource.update(String, UpdateConferenceRequest)`: `Status` is optional, and
+  `AnnounceUrl` / `AnnounceMethod` play an announcement to the whole conference. `end(...)` is
+  unchanged.
+- Conference participants update (`UpdateParticipantRequest`): `AnnounceUrl`, `AnnounceMethod`,
+  `HoldUrl`, `HoldMethod`, `BeepOnExit`, `EndConferenceOnExit`.
+- Conference participants create (`CreateParticipantRequest`): `Beep`, `WaitUrl`, `WaitMethod`,
+  `MaxParticipants`; participant recording (`Record`, `RecordingChannels`, `RecordingTrack`,
+  `RecordingStatusCallback`, `RecordingStatusCallbackMethod`, `Trim`); conference recording
+  (`ConferenceRecord`, `ConferenceTrim`, `ConferenceRecordingStatusCallback`,
+  `ConferenceRecordingStatusCallbackMethod`, `ConferenceRecordingStatusCallbackEvent` as repeated
+  keys); answering-machine detection (`MachineDetection`, `MachineDetectionTimeout`,
+  `MachineDetectionSpeechThreshold`, `MachineDetectionSpeechEndThreshold`,
+  `MachineDetectionSilenceTimeout`, `AmdStatusCallback`, `AmdStatusCallbackMethod`).
+- IncomingPhoneNumbers create, typed create and update: `VoiceCallerIdLookup`.
+  `CreateTypedIncomingPhoneNumberRequest` (Local / Mobile / TollFree) now carries the voice
+  fallback, SMS, Application and status-callback fields.
+- `RecordingsResource.getAudio(String, Integer)`: `RequestedChannels` (`2` dual-channel, `1` mono
+  downmix).
+- VoiceML extensions: `RetentionBackupEnabled` on `UpdateAccountRequest`; `AdvancedOptOut` on
+  Messaging Service create and update.
+- `page` / `pageToken` on `ListMonitorAlertsParams`, `ListConversationsV1ParticipantConversationsParams`,
+  `ListConversationsV1ServiceParticipantConversationsParams` and
+  `ListConversationsV1ServiceBindingsParams`; the Voice v1, Conversations and Monitor lists now send
+  `Page` / `PageToken` from `ListPageParams`, and the Pricing countries lists gain
+  `list(ListPageParams)`.
+- `Application.getPublicApplicationConnectEnabled()`.
+- `NotificationFetch` (extends `Notification`): `request_variables`, `response_body` and
+  `response_headers`, returned by `NotificationsResource.get` and `CallsResource.getNotification`.
+- `VoicemlClient.withIdempotencyKey(String)`: sends the optional `Idempotency-Key` header on the 54
+  `POST` operations that declare it. An empty key raises `ValidationException`.
+- Canonical 0.9.6 surface: API Keys, user-defined messages and subscriptions, Voice dialing
+  permissions, SIP Domain recording settings.
+
+### Changed
+
+- The Voice v1, Conversations and Monitor lists no longer reject `Page` / `PageToken`; only the
+  Assistants lists still accept `PageSize` alone.
+- `GET /v1/Alerts` is paged by `Page`: `iterate(...)` follows `meta.next_page_url`.
+- Queue `MaxSize` documentation: 1-5000, default 1000.
+- `UsageRecord.category` and `ListUsageRecordsParams.category` are open strings.
+- A JSON `null` now stays `null`: `PricingPhoneNumberCountry.getPhoneNumberPrices()` (an
+  `IsoCountry` with no data answers 200 with every field `null`) and
+  `VoiceV1DialingPermissionsCountry.getCountryCodes()` no longer turn it into an empty list.
+
+### Tests
+
+- The contract suite checks that every response field the spec declares nullable (814 fields)
+  decodes JSON `null` to `null`, and audits the models of the generic Pricing countries fetches.
+
 ## [0.9.5] - 2026-10-21
 
 ### Added

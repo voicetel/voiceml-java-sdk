@@ -265,8 +265,13 @@ class PaginationTest {
     void pageSizeOnlyListsRejectPageAndPageToken() {
         VoicemlClient client = VoicemlClient.builder().accountSid(ACCOUNT).apiKey("k")
                 .baseUrl("http://127.0.0.1:9").build();
-        assertThatThrownBy(() -> client.conversationsV1().conversations()
+        // The Assistants lists declare PageSize alone; the Voice, Pricing, Conversations and
+        // Monitor lists accept Page / PageToken since canonical 0.9.7 (see V098Test).
+        assertThatThrownBy(() -> client.assistantsV1().sessions()
                 .list(ListPageParams.builder().page(2).build()))
+                .isInstanceOf(ValidationException.class);
+        assertThatThrownBy(() -> client.assistantsV1().sessions()
+                .list(ListPageParams.builder().pageToken("PT1").build()))
                 .isInstanceOf(ValidationException.class);
     }
 }

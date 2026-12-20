@@ -28,7 +28,7 @@ public final class ConversationsV1ServiceRolesResource extends BaseResource {
     }
 
     public ConversationsV1ServiceRoleList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", base(), q, null),
                 ConversationsV1ServiceRoleList.class);
     }

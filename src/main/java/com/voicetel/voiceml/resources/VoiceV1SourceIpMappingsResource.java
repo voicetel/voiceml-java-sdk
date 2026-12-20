@@ -23,7 +23,7 @@ public final class VoiceV1SourceIpMappingsResource extends BaseResource {
     }
 
     public VoiceV1SourceIpMappingList list(ListPageParams params) {
-        Map<String, Object> q = params != null ? params.toPageSizeQuery() : null;
+        Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET", "/v1/SourceIpMappings", q, null),
                 VoiceV1SourceIpMappingList.class);
     }

@@ -25,6 +25,7 @@ public final class CreateMessagingServiceRequest {
     private final Integer validityPeriod;
     private final String usecase;
     private final Boolean useInboundWebhookOnNumber;
+    private final Boolean advancedOptOut;
 
     private CreateMessagingServiceRequest(Builder b) {
         this.friendlyName = b.friendlyName;
@@ -43,6 +44,7 @@ public final class CreateMessagingServiceRequest {
         this.validityPeriod = b.validityPeriod;
         this.usecase = b.usecase;
         this.useInboundWebhookOnNumber = b.useInboundWebhookOnNumber;
+        this.advancedOptOut = b.advancedOptOut;
     }
 
     public Map<String, Object> toForm() {
@@ -65,6 +67,7 @@ public final class CreateMessagingServiceRequest {
         if (useInboundWebhookOnNumber != null) {
             f.put("UseInboundWebhookOnNumber", useInboundWebhookOnNumber);
         }
+        if (advancedOptOut != null) f.put("AdvancedOptOut", advancedOptOut);
         return f;
     }
 
@@ -87,6 +90,7 @@ public final class CreateMessagingServiceRequest {
         private Integer validityPeriod;
         private String usecase;
         private Boolean useInboundWebhookOnNumber;
+        private Boolean advancedOptOut;
 
         public Builder friendlyName(String v) { this.friendlyName = v; return this; }
         public Builder inboundRequestUrl(String v) { this.inboundRequestUrl = v; return this; }
@@ -107,6 +111,12 @@ public final class CreateMessagingServiceRequest {
             this.useInboundWebhookOnNumber = v;
             return this;
         }
+
+        /**
+         * {@code AdvancedOptOut}: VoiceML extension; when on, the inbound webhook carries
+         * {@code OptOutType=START|STOP|HELP} for keyword matches.
+         */
+        public Builder advancedOptOut(Boolean v) { this.advancedOptOut = v; return this; }
 
         public CreateMessagingServiceRequest build() {
             return new CreateMessagingServiceRequest(this);
