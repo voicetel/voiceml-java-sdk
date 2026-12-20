@@ -13,6 +13,7 @@ public final class StartRecordingRequest {
     private final String recordingStatusCallback;
     private final String recordingStatusCallbackMethod;
     private final String recordingStatusCallbackEvent;
+    private final String trim;
 
     private StartRecordingRequest(Builder b) {
         this.recordingMaxDuration = b.recordingMaxDuration;
@@ -22,6 +23,7 @@ public final class StartRecordingRequest {
         this.recordingStatusCallback = b.recordingStatusCallback;
         this.recordingStatusCallbackMethod = b.recordingStatusCallbackMethod;
         this.recordingStatusCallbackEvent = b.recordingStatusCallbackEvent;
+        this.trim = b.trim;
     }
 
     /** @return the form fields, keyed by wire name; unset values are omitted */
@@ -34,6 +36,7 @@ public final class StartRecordingRequest {
         if (recordingStatusCallback != null) m.put("RecordingStatusCallback", recordingStatusCallback);
         if (recordingStatusCallbackMethod != null) m.put("RecordingStatusCallbackMethod", recordingStatusCallbackMethod);
         if (recordingStatusCallbackEvent != null) m.put("RecordingStatusCallbackEvent", recordingStatusCallbackEvent);
+        if (trim != null) m.put("Trim", trim);
         return m;
     }
 
@@ -72,6 +75,11 @@ public final class StartRecordingRequest {
         return recordingStatusCallbackEvent;
     }
 
+    /** @return the {@code Trim} value, or {@code null} when unset */
+    public String getTrim() {
+        return trim;
+    }
+
     /** @return a new builder */
     public static Builder builder() {
         return new Builder();
@@ -86,6 +94,7 @@ public final class StartRecordingRequest {
         private String recordingStatusCallback;
         private String recordingStatusCallbackMethod;
         private String recordingStatusCallbackEvent;
+        private String trim;
 
         /** Create an empty builder; prefer {@link StartRecordingRequest#builder()}. */
         public Builder() {
@@ -152,6 +161,16 @@ public final class StartRecordingRequest {
          */
         public Builder recordingStatusCallbackEvent(String v) {
             this.recordingStatusCallbackEvent = v;
+            return this;
+        }
+
+        /**
+         * @param v {@code Trim}: {@code trim-silence} trims leading and trailing silence from the
+         *     finished recording; the REST default is {@code do-not-trim} (unlike the {@code <Record>} verb)
+         * @return this builder
+         */
+        public Builder trim(String v) {
+            this.trim = v;
             return this;
         }
 
