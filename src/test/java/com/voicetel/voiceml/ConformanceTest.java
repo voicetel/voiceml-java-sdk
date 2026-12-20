@@ -47,8 +47,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -76,6 +78,54 @@ class ConformanceTest {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final String FIXTURES_ENV = "VOICEML_CONFORMANCE_FIXTURES";
 
+    private static final class ErrorExpectation {
+        private final int status;
+        private final int code;
+        private final String message;
+        private final String moreInfo;
+        private final Map<String, String> headers;
+
+        private ErrorExpectation(int status, int code, String message, String moreInfo,
+                Map<String, String> headers) {
+            this.status = status;
+            this.code = code;
+            this.message = message;
+            this.moreInfo = moreInfo;
+            this.headers = headers;
+        }
+    }
+
+    private static ErrorExpectation expectedError(int status, int code, String message,
+            String moreInfo, String contentType) {
+        return new ErrorExpectation(status, code, message, moreInfo,
+                Map.of("Content-Type", contentType));
+    }
+
+    private static Map<String, ErrorExpectation> errorFixtures() {
+        Map<String, ErrorExpectation> out = new HashMap<>();
+        out.put("ListCall/validationAfterSid", expectedError(400, 20001,
+                "The CallSid you supplied for AfterSid is invalid: garbage",
+                "https://www.twilio.com/docs/errors/20001", "application/json;charset=utf-8"));
+        out.put("ListCall/authenticationMissing", new ErrorExpectation(401, 20003,
+                "Authentication Error - No credentials provided",
+                "https://www.twilio.com/docs/errors/20003", Map.of(
+                        "Content-Type", "application/json",
+                        "WWW-Authenticate", "Basic realm=\"Twilio API\"",
+                        "X-Twilio-Error-Code", "20003")));
+        out.put("CreateParticipant/conflictWhisperParticipantMissing", expectedError(409, 16028,
+                "Participant to be whispered is not present in the conference",
+                "https://www.twilio.com/docs/errors/16028", "application/json;charset=utf-8"));
+        out.put("voice.v1.ipRecords.create/authorizationClaimRefused", expectedError(403, 20003,
+                "Not authorized to claim the specified IP address or CIDR block",
+                "https://www.twilio.com/docs/errors/20003", "application/json;charset=utf-8"));
+        out.put("FetchRecording/notFound", expectedError(404, 20404,
+                "The requested resource /2010-04-01/Accounts/<account>/Recordings/<RE#1>.json was not found",
+                "https://www.twilio.com/docs/errors/20404", "application/json;charset=utf-8"));
+        return out;
+    }
+
+    private static final Map<String, ErrorExpectation> ERROR_FIXTURES = errorFixtures();
+
     /**
      * Unmodelled operation IDs — same skip set as the Go/Python/TS harnesses.
      * These operations are compat stubs that decode permissively elsewhere
@@ -100,6 +150,14 @@ class ConformanceTest {
         assertThat(indexPath).as(FIXTURES_ENV + " is set but has no index.json").exists();
 
         JsonNode entries = MAPPER.readTree(indexPath.toFile());
+        int errorCount = 0;
+        for (JsonNode entry : entries) {
+            if (entry.path("status").asInt() >= 400) {
+                errorCount++;
+            }
+        }
+        assertThat(errorCount).as("error fixture count").isEqualTo(ERROR_FIXTURES.size());
+
         List<DynamicTest> tests = new ArrayList<>();
         for (JsonNode entry : entries) {
             String resource = entry.path("resource").asText();
@@ -109,12 +167,41 @@ class ConformanceTest {
             String name = resource + "/" + opId + "/" + example;
             Path fixturePath = Paths.get(root, relFile);
 
-            tests.add(DynamicTest.dynamicTest(name, () -> runOne(opId, fixturePath)));
+            tests.add(DynamicTest.dynamicTest(name, () -> runOne(entry, fixturePath)));
         }
         return tests;
     }
 
-    private void runOne(String opId, Path fixturePath) throws Exception {
+    private void runError(JsonNode entry, Path fixturePath) throws Exception {
+        String opId = entry.path("operation_id").asText();
+        String example = entry.path("example_name").asText();
+        String key = opId + "/" + example;
+        ErrorExpectation expected = ERROR_FIXTURES.get(key);
+        if (expected == null) {
+            throw new AssertionError("no error expectation mapped for " + key);
+        }
+
+        int status = entry.path("status").asInt();
+        assertThat(status).as(key + " HTTP status").isEqualTo(expected.status);
+        Map<String, String> headers = new HashMap<>();
+        entry.path("headers").properties().forEach(field ->
+                headers.put(field.getKey(), field.getValue().asText()));
+        assertThat(headers).as(key + " semantic headers").isEqualTo(expected.headers);
+
+        JsonNode body = MAPPER.readTree(fixturePath.toFile());
+        assertThat(body.size()).as(key + " error envelope field count").isEqualTo(4);
+        assertThat(body.path("status").asInt()).as(key + " body status").isEqualTo(expected.status);
+        assertThat(body.path("code").asInt()).as(key + " error code").isEqualTo(expected.code);
+        assertThat(body.path("message").asText()).as(key + " error message").isEqualTo(expected.message);
+        assertThat(body.path("more_info").asText()).as(key + " more_info").isEqualTo(expected.moreInfo);
+    }
+
+    private void runOne(JsonNode entry, Path fixturePath) throws Exception {
+        String opId = entry.path("operation_id").asText();
+        if (entry.path("status").asInt() >= 400) {
+            runError(entry, fixturePath);
+            return;
+        }
         if (SKIP_OPS.contains(opId)) {
             return;
         }
