@@ -30,6 +30,8 @@ public class SipDomain {
     @JsonProperty("secure") private Boolean secure;
     @JsonProperty("byoc_trunk_sid") private String byocTrunkSid;
     @JsonProperty("emergency_caller_sid") private String emergencyCallerSid;
+    @JsonProperty("transfer_caller_id") private String transferCallerId;
+    @JsonProperty("transfer_mode") private String transferMode;
     @JsonProperty("date_created") private String dateCreated;
     @JsonProperty("date_updated") private String dateUpdated;
     @JsonProperty("uri") private String uri;
@@ -52,6 +54,8 @@ public class SipDomain {
     public Boolean getSecure() { return secure; }
     public String getByocTrunkSid() { return byocTrunkSid; }
     public String getEmergencyCallerSid() { return emergencyCallerSid; }
+    public String getTransferCallerId() { return transferCallerId; }
+    public String getTransferMode() { return transferMode; }
     public String getDateCreated() { return dateCreated; }
     public String getDateUpdated() { return dateUpdated; }
     public String getUri() { return uri; }
@@ -74,6 +78,8 @@ public class SipDomain {
     public void setSecure(Boolean v) { this.secure = v; }
     public void setByocTrunkSid(String v) { this.byocTrunkSid = v; }
     public void setEmergencyCallerSid(String v) { this.emergencyCallerSid = v; }
+    public void setTransferCallerId(String v) { this.transferCallerId = v; }
+    public void setTransferMode(String v) { this.transferMode = v; }
     public void setDateCreated(String v) { this.dateCreated = v; }
     public void setDateUpdated(String v) { this.dateUpdated = v; }
     public void setUri(String v) { this.uri = v; }

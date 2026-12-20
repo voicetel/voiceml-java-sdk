@@ -19,6 +19,8 @@ public final class CreateSipDomainRequest {
     private final Boolean emergencyCallingEnabled;
     private final String byocTrunkSid;
     private final String emergencyCallerSid;
+    private final String transferCallerId;
+    private final String transferMode;
 
     private CreateSipDomainRequest(Builder b) {
         this.domainName = b.domainName;
@@ -34,6 +36,8 @@ public final class CreateSipDomainRequest {
         this.emergencyCallingEnabled = b.emergencyCallingEnabled;
         this.byocTrunkSid = b.byocTrunkSid;
         this.emergencyCallerSid = b.emergencyCallerSid;
+        this.transferCallerId = b.transferCallerId;
+        this.transferMode = b.transferMode;
     }
 
     public Map<String, Object> toForm() {
@@ -51,6 +55,8 @@ public final class CreateSipDomainRequest {
         if (emergencyCallingEnabled != null) f.put("EmergencyCallingEnabled", emergencyCallingEnabled.toString());
         if (byocTrunkSid != null) f.put("ByocTrunkSid", byocTrunkSid);
         if (emergencyCallerSid != null) f.put("EmergencyCallerSid", emergencyCallerSid);
+        if (transferCallerId != null) f.put("TransferCallerId", transferCallerId);
+        if (transferMode != null) f.put("TransferMode", transferMode);
         return f;
     }
 
@@ -70,6 +76,8 @@ public final class CreateSipDomainRequest {
         private Boolean emergencyCallingEnabled;
         private String byocTrunkSid;
         private String emergencyCallerSid;
+        private String transferCallerId;
+        private String transferMode;
 
         public Builder domainName(String s) { this.domainName = s; return this; }
         public Builder friendlyName(String s) { this.friendlyName = s; return this; }
@@ -84,6 +92,8 @@ public final class CreateSipDomainRequest {
         public Builder emergencyCallingEnabled(Boolean b) { this.emergencyCallingEnabled = b; return this; }
         public Builder byocTrunkSid(String s) { this.byocTrunkSid = s; return this; }
         public Builder emergencyCallerSid(String s) { this.emergencyCallerSid = s; return this; }
+        public Builder transferCallerId(String s) { this.transferCallerId = s; return this; }
+        public Builder transferMode(String s) { this.transferMode = s; return this; }
 
         public CreateSipDomainRequest build() { return new CreateSipDomainRequest(this); }
     }

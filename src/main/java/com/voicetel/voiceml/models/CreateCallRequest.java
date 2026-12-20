@@ -50,6 +50,8 @@ public final class CreateCallRequest {
     private final String byoc;
     private final Boolean asyncAmd;
     private final String callToken;
+    private final String callerDisplayName;
+    private final String clientNotificationUrl;
 
     private CreateCallRequest(Builder b) {
         this.to = b.to;
@@ -87,6 +89,8 @@ public final class CreateCallRequest {
         this.byoc = b.byoc;
         this.asyncAmd = b.asyncAmd;
         this.callToken = b.callToken;
+        this.callerDisplayName = b.callerDisplayName;
+        this.clientNotificationUrl = b.clientNotificationUrl;
     }
 
     /**
@@ -130,6 +134,8 @@ public final class CreateCallRequest {
         if (byoc != null) form.put("Byoc", byoc);
         if (asyncAmd != null) form.put("AsyncAmd", asyncAmd);
         if (callToken != null) form.put("CallToken", callToken);
+        if (callerDisplayName != null) form.put("CallerDisplayName", callerDisplayName);
+        if (clientNotificationUrl != null) form.put("ClientNotificationUrl", clientNotificationUrl);
         return form;
     }
 
@@ -173,6 +179,8 @@ public final class CreateCallRequest {
         private String byoc;
         private Boolean asyncAmd;
         private String callToken;
+        private String callerDisplayName;
+        private String clientNotificationUrl;
 
         public Builder to(String to) { this.to = to; return this; }
         public Builder from(String from) { this.from = from; return this; }
@@ -210,6 +218,8 @@ public final class CreateCallRequest {
         public Builder byoc(String s) { this.byoc = s; return this; }
         public Builder asyncAmd(Boolean v) { this.asyncAmd = v; return this; }
         public Builder callToken(String s) { this.callToken = s; return this; }
+        public Builder callerDisplayName(String s) { this.callerDisplayName = s; return this; }
+        public Builder clientNotificationUrl(String s) { this.clientNotificationUrl = s; return this; }
 
         public CreateCallRequest build() {
             return new CreateCallRequest(this);

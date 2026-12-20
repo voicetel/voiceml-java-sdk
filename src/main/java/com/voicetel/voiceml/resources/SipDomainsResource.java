@@ -6,11 +6,15 @@ import com.voicetel.voiceml.models.CreateSipDomainRequest;
 import com.voicetel.voiceml.models.CreateSipIpAccessControlListMappingRequest;
 import com.voicetel.voiceml.models.ListPageParams;
 import com.voicetel.voiceml.models.ListSipParams;
+import com.voicetel.voiceml.models.SipAuthDomainMapping;
+import com.voicetel.voiceml.models.SipAuthDomainMappingList;
 import com.voicetel.voiceml.models.SipCredentialListMappingList;
 import com.voicetel.voiceml.models.SipDomain;
 import com.voicetel.voiceml.models.SipDomainList;
 import com.voicetel.voiceml.models.SipDomainMapping;
+import com.voicetel.voiceml.models.SipDomainRecording;
 import com.voicetel.voiceml.models.SipIpAccessControlListMappingList;
+import com.voicetel.voiceml.models.UpdateSipDomainRecordingRequest;
 import com.voicetel.voiceml.models.UpdateSipDomainRequest;
 
 import java.util.Map;
@@ -62,6 +66,23 @@ public final class SipDomainsResource extends BaseResource {
 
     public void delete(String domainSid) {
         transport.request("DELETE", accountPath("SIP", "Domains", domainSid), null, null);
+    }
+
+    /** @return the recording settings for {@code /SIP/Domains/{DomainSid}/Recording} */
+    public SipDomainRecording fetchRecording(String domainSid) {
+        return decode(
+                transport.request(
+                        "GET", accountPath("SIP", "Domains", domainSid, "Recording"), null, null),
+                SipDomainRecording.class);
+    }
+
+    /** Update the recording settings for {@code /SIP/Domains/{DomainSid}/Recording}. */
+    public SipDomainRecording updateRecording(String domainSid, UpdateSipDomainRecordingRequest body) {
+        Map<String, Object> form = body != null ? body.toForm() : null;
+        return decode(
+                transport.request(
+                        "POST", accountPath("SIP", "Domains", domainSid, "Recording"), null, form),
+                SipDomainRecording.class);
     }
 
     // --- /SIP/Domains/{Sid}/CredentialListMappings (historical) ------------
@@ -120,24 +141,24 @@ public final class SipDomainsResource extends BaseResource {
 
     // --- /SIP/Domains/{Sid}/Auth/Calls/CredentialListMappings --------------
 
-    public SipCredentialListMappingList listAuthCallsCredentialListMappings(String domainSid, ListPageParams params) {
+    public SipAuthDomainMappingList listAuthCallsCredentialListMappings(String domainSid, ListPageParams params) {
         Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET",
                 accountPath("SIP", "Domains", domainSid, "Auth", "Calls", "CredentialListMappings"), q, null),
-                SipCredentialListMappingList.class);
+                SipAuthDomainMappingList.class);
     }
 
-    public SipDomainMapping createAuthCallsCredentialListMapping(String domainSid, CreateSipCredentialListMappingRequest body) {
+    public SipAuthDomainMapping createAuthCallsCredentialListMapping(String domainSid, CreateSipCredentialListMappingRequest body) {
         Map<String, Object> form = body != null ? body.toForm() : null;
         return decode(transport.request("POST",
                 accountPath("SIP", "Domains", domainSid, "Auth", "Calls", "CredentialListMappings"), null, form),
-                SipDomainMapping.class);
+                SipAuthDomainMapping.class);
     }
 
-    public SipDomainMapping fetchAuthCallsCredentialListMapping(String domainSid, String mappingSid) {
+    public SipAuthDomainMapping fetchAuthCallsCredentialListMapping(String domainSid, String mappingSid) {
         return decode(transport.request("GET",
                 accountPath("SIP", "Domains", domainSid, "Auth", "Calls", "CredentialListMappings", mappingSid), null, null),
-                SipDomainMapping.class);
+                SipAuthDomainMapping.class);
     }
 
     public void deleteAuthCallsCredentialListMapping(String domainSid, String mappingSid) {
@@ -147,24 +168,24 @@ public final class SipDomainsResource extends BaseResource {
 
     // --- /SIP/Domains/{Sid}/Auth/Calls/IpAccessControlListMappings ---------
 
-    public SipIpAccessControlListMappingList listAuthCallsIpAccessControlListMappings(String domainSid, ListPageParams params) {
+    public SipAuthDomainMappingList listAuthCallsIpAccessControlListMappings(String domainSid, ListPageParams params) {
         Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET",
                 accountPath("SIP", "Domains", domainSid, "Auth", "Calls", "IpAccessControlListMappings"), q, null),
-                SipIpAccessControlListMappingList.class);
+                SipAuthDomainMappingList.class);
     }
 
-    public SipDomainMapping createAuthCallsIpAccessControlListMapping(String domainSid, CreateSipIpAccessControlListMappingRequest body) {
+    public SipAuthDomainMapping createAuthCallsIpAccessControlListMapping(String domainSid, CreateSipIpAccessControlListMappingRequest body) {
         Map<String, Object> form = body != null ? body.toForm() : null;
         return decode(transport.request("POST",
                 accountPath("SIP", "Domains", domainSid, "Auth", "Calls", "IpAccessControlListMappings"), null, form),
-                SipDomainMapping.class);
+                SipAuthDomainMapping.class);
     }
 
-    public SipDomainMapping fetchAuthCallsIpAccessControlListMapping(String domainSid, String mappingSid) {
+    public SipAuthDomainMapping fetchAuthCallsIpAccessControlListMapping(String domainSid, String mappingSid) {
         return decode(transport.request("GET",
                 accountPath("SIP", "Domains", domainSid, "Auth", "Calls", "IpAccessControlListMappings", mappingSid), null, null),
-                SipDomainMapping.class);
+                SipAuthDomainMapping.class);
     }
 
     public void deleteAuthCallsIpAccessControlListMapping(String domainSid, String mappingSid) {
@@ -174,24 +195,24 @@ public final class SipDomainsResource extends BaseResource {
 
     // --- /SIP/Domains/{Sid}/Auth/Registrations/CredentialListMappings ------
 
-    public SipCredentialListMappingList listAuthRegistrationsCredentialListMappings(String domainSid, ListPageParams params) {
+    public SipAuthDomainMappingList listAuthRegistrationsCredentialListMappings(String domainSid, ListPageParams params) {
         Map<String, Object> q = params != null ? params.toQuery() : null;
         return decode(transport.request("GET",
                 accountPath("SIP", "Domains", domainSid, "Auth", "Registrations", "CredentialListMappings"), q, null),
-                SipCredentialListMappingList.class);
+                SipAuthDomainMappingList.class);
     }
 
-    public SipDomainMapping createAuthRegistrationsCredentialListMapping(String domainSid, CreateSipCredentialListMappingRequest body) {
+    public SipAuthDomainMapping createAuthRegistrationsCredentialListMapping(String domainSid, CreateSipCredentialListMappingRequest body) {
         Map<String, Object> form = body != null ? body.toForm() : null;
         return decode(transport.request("POST",
                 accountPath("SIP", "Domains", domainSid, "Auth", "Registrations", "CredentialListMappings"), null, form),
-                SipDomainMapping.class);
+                SipAuthDomainMapping.class);
     }
 
-    public SipDomainMapping fetchAuthRegistrationsCredentialListMapping(String domainSid, String mappingSid) {
+    public SipAuthDomainMapping fetchAuthRegistrationsCredentialListMapping(String domainSid, String mappingSid) {
         return decode(transport.request("GET",
                 accountPath("SIP", "Domains", domainSid, "Auth", "Registrations", "CredentialListMappings", mappingSid), null, null),
-                SipDomainMapping.class);
+                SipAuthDomainMapping.class);
     }
 
     public void deleteAuthRegistrationsCredentialListMapping(String domainSid, String mappingSid) {

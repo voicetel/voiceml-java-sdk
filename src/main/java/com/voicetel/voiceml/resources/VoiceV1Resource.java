@@ -20,6 +20,7 @@ public final class VoiceV1Resource {
     private final VoiceV1ByocTrunksResource byocTrunks;
     private final VoiceV1ConnectionPoliciesResource connectionPolicies;
     private final VoiceV1SettingsResource settings;
+    private final VoiceV1DialingPermissionsResource dialingPermissions;
 
     public VoiceV1Resource(Transport transport) {
         this.ipRecords = new VoiceV1IpRecordsResource(transport);
@@ -27,6 +28,7 @@ public final class VoiceV1Resource {
         this.byocTrunks = new VoiceV1ByocTrunksResource(transport);
         this.connectionPolicies = new VoiceV1ConnectionPoliciesResource(transport);
         this.settings = new VoiceV1SettingsResource(transport);
+        this.dialingPermissions = new VoiceV1DialingPermissionsResource(transport);
     }
 
     public VoiceV1IpRecordsResource ipRecords() { return ipRecords; }
@@ -34,4 +36,5 @@ public final class VoiceV1Resource {
     public VoiceV1ByocTrunksResource byocTrunks() { return byocTrunks; }
     public VoiceV1ConnectionPoliciesResource connectionPolicies() { return connectionPolicies; }
     public VoiceV1SettingsResource settings() { return settings; }
+    public VoiceV1DialingPermissionsResource dialingPermissions() { return dialingPermissions; }
 }

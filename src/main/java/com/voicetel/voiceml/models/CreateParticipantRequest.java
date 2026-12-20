@@ -19,6 +19,10 @@ public final class CreateParticipantRequest {
     private final String conferenceStatusCallback;
     private final String conferenceStatusCallbackMethod;
     private final String conferenceStatusCallbackEvent;
+    private final String callSidToCoach;
+    private final String clientNotificationUrl;
+    private final Boolean coaching;
+    private final Integer timeLimit;
 
     private CreateParticipantRequest(Builder b) {
         this.from = b.from;
@@ -34,6 +38,10 @@ public final class CreateParticipantRequest {
         this.conferenceStatusCallback = b.conferenceStatusCallback;
         this.conferenceStatusCallbackMethod = b.conferenceStatusCallbackMethod;
         this.conferenceStatusCallbackEvent = b.conferenceStatusCallbackEvent;
+        this.callSidToCoach = b.callSidToCoach;
+        this.clientNotificationUrl = b.clientNotificationUrl;
+        this.coaching = b.coaching;
+        this.timeLimit = b.timeLimit;
     }
 
     public Map<String, Object> toForm() {
@@ -51,6 +59,10 @@ public final class CreateParticipantRequest {
         if (conferenceStatusCallback != null) form.put("ConferenceStatusCallback", conferenceStatusCallback);
         if (conferenceStatusCallbackMethod != null) form.put("ConferenceStatusCallbackMethod", conferenceStatusCallbackMethod);
         if (conferenceStatusCallbackEvent != null) form.put("ConferenceStatusCallbackEvent", conferenceStatusCallbackEvent);
+        if (callSidToCoach != null) form.put("CallSidToCoach", callSidToCoach);
+        if (clientNotificationUrl != null) form.put("ClientNotificationUrl", clientNotificationUrl);
+        if (coaching != null) form.put("Coaching", coaching);
+        if (timeLimit != null) form.put("TimeLimit", timeLimit);
         return form;
     }
 
@@ -72,6 +84,10 @@ public final class CreateParticipantRequest {
         private String conferenceStatusCallback;
         private String conferenceStatusCallbackMethod;
         private String conferenceStatusCallbackEvent;
+        private String callSidToCoach;
+        private String clientNotificationUrl;
+        private Boolean coaching;
+        private Integer timeLimit;
 
         public Builder from(String v) { this.from = v; return this; }
         public Builder to(String v) { this.to = v; return this; }
@@ -89,6 +105,10 @@ public final class CreateParticipantRequest {
         public Builder conferenceStatusCallbackMethod(String v) { this.conferenceStatusCallbackMethod = v; return this; }
         /** {@code ConferenceStatusCallbackEvent}: space- or comma-separated conference event filter */
         public Builder conferenceStatusCallbackEvent(String v) { this.conferenceStatusCallbackEvent = v; return this; }
+        public Builder callSidToCoach(String v) { this.callSidToCoach = v; return this; }
+        public Builder clientNotificationUrl(String v) { this.clientNotificationUrl = v; return this; }
+        public Builder coaching(Boolean v) { this.coaching = v; return this; }
+        public Builder timeLimit(Integer v) { this.timeLimit = v; return this; }
 
         public CreateParticipantRequest build() {
             return new CreateParticipantRequest(this);
