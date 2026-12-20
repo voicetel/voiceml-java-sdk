@@ -20,9 +20,6 @@ public class CallPayment {
     @JsonProperty("call_sid")
     private String callSid;
 
-    @JsonProperty("api_version")
-    private String apiVersion;
-
     @JsonProperty("date_created")
     private String dateCreated;
 
@@ -38,8 +35,6 @@ public class CallPayment {
     public void setAccountSid(String accountSid) { this.accountSid = accountSid; }
     public String getCallSid() { return callSid; }
     public void setCallSid(String callSid) { this.callSid = callSid; }
-    public String getApiVersion() { return apiVersion; }
-    public void setApiVersion(String apiVersion) { this.apiVersion = apiVersion; }
     public String getDateCreated() { return dateCreated; }
     public void setDateCreated(String dateCreated) { this.dateCreated = dateCreated; }
     public String getDateUpdated() { return dateUpdated; }

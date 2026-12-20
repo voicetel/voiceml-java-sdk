@@ -14,6 +14,7 @@ import com.voicetel.voiceml.resources.ConversationsV1Resource;
 import com.voicetel.voiceml.resources.DiagnosticsResource;
 import com.voicetel.voiceml.resources.ExportsResource;
 import com.voicetel.voiceml.resources.IncomingPhoneNumbersResource;
+import com.voicetel.voiceml.resources.KeysResource;
 import com.voicetel.voiceml.resources.MessagesResource;
 import com.voicetel.voiceml.resources.MessagingV1Resource;
 import com.voicetel.voiceml.resources.MonitorV1Resource;
@@ -80,6 +81,7 @@ public final class VoicemlClient {
     private final Transport conversationsTransport;
     private final AccountsResource accounts;
     private final BalanceResource balance;
+    private final KeysResource keys;
     private final CallsResource calls;
     private final ConferencesResource conferences;
     private final QueuesResource queues;
@@ -110,6 +112,7 @@ public final class VoicemlClient {
         this.conversationsTransport = transport.withBaseUrl(options.getConversationsBaseUrl());
         this.accounts = new AccountsResource(transport);
         this.balance = new BalanceResource(transport);
+        this.keys = new KeysResource(transport);
         this.calls = new CallsResource(transport);
         this.conferences = new ConferencesResource(transport);
         this.queues = new QueuesResource(transport);
@@ -141,6 +144,11 @@ public final class VoicemlClient {
     /** @return {@code /Balance} */
     public BalanceResource balance() {
         return balance;
+    }
+
+    /** @return {@code /Keys} API signing keys */
+    public KeysResource keys() {
+        return keys;
     }
 
     /** @return {@code /Calls} and call-scoped sub-resources */

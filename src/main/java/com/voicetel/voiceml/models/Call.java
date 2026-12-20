@@ -78,6 +78,9 @@ public class Call {
     @JsonProperty("trunk_sid")
     private String trunkSid;
 
+    @JsonProperty("stir_verstat")
+    private String stirVerstat;
+
     @JsonProperty("date_created")
     private String dateCreated;
 
@@ -136,6 +139,8 @@ public class Call {
     public void setQueueTime(String queueTime) { this.queueTime = queueTime; }
     public String getTrunkSid() { return trunkSid; }
     public void setTrunkSid(String trunkSid) { this.trunkSid = trunkSid; }
+    public String getStirVerstat() { return stirVerstat; }
+    public void setStirVerstat(String stirVerstat) { this.stirVerstat = stirVerstat; }
     public String getDateCreated() { return dateCreated; }
     public void setDateCreated(String dateCreated) { this.dateCreated = dateCreated; }
     public String getDateUpdated() { return dateUpdated; }

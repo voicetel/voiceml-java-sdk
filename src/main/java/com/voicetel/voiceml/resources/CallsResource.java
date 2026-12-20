@@ -8,6 +8,8 @@ import com.voicetel.voiceml.models.CallList;
 import com.voicetel.voiceml.models.CallPayment;
 import com.voicetel.voiceml.models.CallTranscription;
 import com.voicetel.voiceml.models.CreateCallRequest;
+import com.voicetel.voiceml.models.CreateUserDefinedMessageRequest;
+import com.voicetel.voiceml.models.CreateUserDefinedMessageSubscriptionRequest;
 import com.voicetel.voiceml.models.EventsList;
 import com.voicetel.voiceml.models.ListCallRecordingsParams;
 import com.voicetel.voiceml.models.ListCallsParams;
@@ -27,6 +29,8 @@ import com.voicetel.voiceml.models.StopSiprecRequest;
 import com.voicetel.voiceml.models.StopStreamRequest;
 import com.voicetel.voiceml.models.StopTranscriptionRequest;
 import com.voicetel.voiceml.models.Stream;
+import com.voicetel.voiceml.models.UserDefinedMessage;
+import com.voicetel.voiceml.models.UserDefinedMessageSubscription;
 import com.voicetel.voiceml.models.UpdateCallRecordingRequest;
 import com.voicetel.voiceml.models.UpdateCallRequest;
 import com.voicetel.voiceml.models.UpdatePaymentRequest;
@@ -517,18 +521,50 @@ public final class CallsResource extends BaseResource {
                 CallPayment.class);
     }
 
-    // --- UserDefinedMessages: the server answers 501 ---
+    // --- UserDefinedMessages and subscriptions ---
 
     /**
      * {@code POST /Calls/{CallSid}/UserDefinedMessages}.
      *
-     * <p>The server mounts this only as a 501 stub, so this always raises
-     * {@code NotImplementedException}; the method exists so ported code gets a clean exception.
+     * @param callSid the call SID
+     * @param body the required message content and optional idempotency key
+     * @return the created message
+     */
+    public UserDefinedMessage sendUserDefinedMessage(String callSid, CreateUserDefinedMessageRequest body) {
+        Map<String, Object> form = body != null ? body.toForm() : null;
+        return decode(
+                transport.request(
+                        "POST", accountPath("Calls", callSid, "UserDefinedMessages"), null, form),
+                UserDefinedMessage.class);
+    }
+
+    /**
+     * {@code POST /Calls/{CallSid}/UserDefinedMessageSubscriptions}.
      *
      * @param callSid the call SID
+     * @param body the required callback and optional method/idempotency key
+     * @return the created subscription
      */
-    public void sendUserDefinedMessage(String callSid) {
+    public UserDefinedMessageSubscription createUserDefinedMessageSubscription(
+            String callSid, CreateUserDefinedMessageSubscriptionRequest body) {
+        Map<String, Object> form = body != null ? body.toForm() : null;
+        return decode(
+                transport.request(
+                        "POST", accountPath("Calls", callSid, "UserDefinedMessageSubscriptions"), null, form),
+                UserDefinedMessageSubscription.class);
+    }
+
+    /**
+     * {@code DELETE /Calls/{CallSid}/UserDefinedMessageSubscriptions/{Sid}}.
+     *
+     * @param callSid the call SID
+     * @param subscriptionSid the subscription SID
+     */
+    public void deleteUserDefinedMessageSubscription(String callSid, String subscriptionSid) {
         transport.request(
-                "POST", accountPath("Calls", callSid, "UserDefinedMessages"), null, null);
+                "DELETE",
+                accountPath("Calls", callSid, "UserDefinedMessageSubscriptions", subscriptionSid),
+                null,
+                null);
     }
 }

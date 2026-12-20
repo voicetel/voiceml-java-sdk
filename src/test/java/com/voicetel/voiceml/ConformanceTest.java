@@ -37,6 +37,14 @@ import com.voicetel.voiceml.models.SipIpAddress;
 import com.voicetel.voiceml.models.SipIpAddressList;
 import com.voicetel.voiceml.models.SiprecSession;
 import com.voicetel.voiceml.models.Stream;
+import com.voicetel.voiceml.models.Key;
+import com.voicetel.voiceml.models.KeyList;
+import com.voicetel.voiceml.models.MessageFeedback;
+import com.voicetel.voiceml.models.NewKey;
+import com.voicetel.voiceml.models.SipAuthDomainMapping;
+import com.voicetel.voiceml.models.SipAuthDomainMappingList;
+import com.voicetel.voiceml.models.UsageRecordList;
+import com.voicetel.voiceml.models.UserDefinedMessageSubscription;
 
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -483,20 +491,92 @@ class ConformanceTest {
             case "FetchSipAuthCallsIpAccessControlListMapping":
             case "CreateSipAuthRegistrationsCredentialListMapping":
             case "FetchSipAuthRegistrationsCredentialListMapping": {
-                SipDomainMapping v = MAPPER.readValue(body, SipDomainMapping.class);
-                assertThat(v.getSid()).as("SipDomainMapping.sid (" + opId + ")").isNotEmpty();
-                assertThat(v.getAccountSid()).as("SipDomainMapping.account_sid (" + opId + ")").isNotEmpty();
+                SipAuthDomainMapping v = MAPPER.readValue(body, SipAuthDomainMapping.class);
+                assertThat(v.getSid()).as("SipAuthDomainMapping.sid (" + opId + ")").isNotEmpty();
+                assertThat(v.getAccountSid()).as("SipAuthDomainMapping.account_sid (" + opId + ")").isNotEmpty();
                 break;
             }
             case "ListSipAuthCallsCredentialListMapping":
+            case "ListSipAuthCallsIpAccessControlListMapping":
             case "ListSipAuthRegistrationsCredentialListMapping": {
-                SipCredentialListMappingList v = MAPPER.readValue(body, SipCredentialListMappingList.class);
-                assertThat(v.getUri()).as("SipCredentialListMappingList.uri (" + opId + ")").isNotEmpty();
+                SipAuthDomainMappingList v = MAPPER.readValue(body, SipAuthDomainMappingList.class);
+                assertThat(v.getUri()).as("SipAuthDomainMappingList.uri (" + opId + ")").isNotEmpty();
+                assertThat(v.getContents()).as("SipAuthDomainMappingList.contents (" + opId + ")").isNotNull();
                 break;
             }
-            case "ListSipAuthCallsIpAccessControlListMapping": {
-                SipIpAccessControlListMappingList v = MAPPER.readValue(body, SipIpAccessControlListMappingList.class);
-                assertThat(v.getUri()).as("SipIpAccessControlListMappingList.uri (" + opId + ")").isNotEmpty();
+
+            case "CreateNewKey": {
+                NewKey v = MAPPER.readValue(body, NewKey.class);
+                assertThat(v.getSid()).as("NewKey.sid").isNotEmpty();
+                assertThat(v.getFriendlyName()).as("NewKey.friendly_name").isNotEmpty();
+                assertThat(v.getDateCreated()).as("NewKey.date_created").isNotEmpty();
+                assertThat(v.getDateUpdated()).as("NewKey.date_updated").isNotEmpty();
+                assertThat(v.getSecret()).as("NewKey.secret").isNotEmpty();
+                break;
+            }
+            case "FetchKey":
+            case "UpdateKey": {
+                Key v = MAPPER.readValue(body, Key.class);
+                assertThat(v.getSid()).as("Key.sid (" + opId + ")").isNotEmpty();
+                assertThat(v.getFriendlyName()).as("Key.friendly_name (" + opId + ")").isNotEmpty();
+                assertThat(v.getDateCreated()).as("Key.date_created (" + opId + ")").isNotEmpty();
+                assertThat(v.getDateUpdated()).as("Key.date_updated (" + opId + ")").isNotEmpty();
+                break;
+            }
+            case "ListKey": {
+                KeyList v = MAPPER.readValue(body, KeyList.class);
+                assertThat(v.getUri()).as("KeyList.uri").isNotEmpty();
+                assertThat(v.getKeys()).as("KeyList.keys").isNotNull();
+                if (entry.path("example_name").asText().equals("readFull")) {
+                    assertThat(v.getKeys()).hasSize(1);
+                    assertThat(v.getKeys().get(0).getSid()).as("KeyList.keys[0].sid").isNotEmpty();
+                    assertThat(v.getKeys().get(0).getFriendlyName())
+                            .as("KeyList.keys[0].friendly_name").isNotEmpty();
+                }
+                break;
+            }
+            case "CreateMessageFeedback": {
+                MessageFeedback v = MAPPER.readValue(body, MessageFeedback.class);
+                assertThat(v.getAccountSid()).as("MessageFeedback.account_sid").isNotEmpty();
+                assertThat(v.getMessageSid()).as("MessageFeedback.message_sid").isNotEmpty();
+                assertThat(v.getOutcome()).as("MessageFeedback.outcome").isNotEmpty();
+                assertThat(v.getDateCreated()).as("MessageFeedback.date_created").isNotEmpty();
+                assertThat(v.getDateUpdated()).as("MessageFeedback.date_updated").isNotEmpty();
+                assertThat(v.getUri()).as("MessageFeedback.uri").isNotEmpty();
+                break;
+            }
+            case "CreateUserDefinedMessageSubscription": {
+                UserDefinedMessageSubscription v = MAPPER.readValue(body, UserDefinedMessageSubscription.class);
+                assertThat(v.getSid()).as("UserDefinedMessageSubscription.sid").isNotEmpty();
+                assertThat(v.getAccountSid()).as("UserDefinedMessageSubscription.account_sid").isNotEmpty();
+                assertThat(v.getCallSid()).as("UserDefinedMessageSubscription.call_sid").isNotEmpty();
+                assertThat(v.getDateCreated()).as("UserDefinedMessageSubscription.date_created").isNotEmpty();
+                assertThat(v.getUri()).as("UserDefinedMessageSubscription.uri").isNotEmpty();
+                break;
+            }
+            case "ListUsageRecord":
+            case "ListUsageRecordAllTime":
+            case "ListUsageRecordDaily":
+            case "ListUsageRecordLastMonth":
+            case "ListUsageRecordMonthly":
+            case "ListUsageRecordThisMonth":
+            case "ListUsageRecordToday":
+            case "ListUsageRecordYearly":
+            case "ListUsageRecordYesterday": {
+                UsageRecordList v = MAPPER.readValue(body, UsageRecordList.class);
+                assertThat(v.getUri()).as("UsageRecordList.uri (" + opId + ")").isNotEmpty();
+                assertThat(v.getUsageRecords()).as("UsageRecordList.usage_records (" + opId + ")").isNotNull();
+                if (entry.path("example_name").asText().equals("readFull")) {
+                    assertThat(v.getUsageRecords()).hasSize(1);
+                    assertThat(v.getUsageRecords().get(0).getAccountSid())
+                            .as("UsageRecord.account_sid (" + opId + ")").isNotEmpty();
+                    assertThat(v.getUsageRecords().get(0).getCategory())
+                            .as("UsageRecord.category (" + opId + ")").isNotEmpty();
+                    assertThat(v.getUsageRecords().get(0).getUri())
+                            .as("UsageRecord.uri (" + opId + ")").isNotEmpty();
+                    assertThat(v.getUsageRecords().get(0).getSubresourceUris())
+                            .as("UsageRecord.subresource_uris (" + opId + ")").isNotNull();
+                }
                 break;
             }
 

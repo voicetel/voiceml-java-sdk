@@ -21,6 +21,7 @@ import com.voicetel.voiceml.models.CreateMessageRequest;
 import com.voicetel.voiceml.models.IncomingPhoneNumber;
 import com.voicetel.voiceml.models.IncomingPhoneNumberList;
 import com.voicetel.voiceml.models.CreateParticipantRequest;
+import com.voicetel.voiceml.models.CreateUserDefinedMessageRequest;
 import com.voicetel.voiceml.models.ListCallsParams;
 import com.voicetel.voiceml.models.ListIncomingPhoneNumbersParams;
 import com.voicetel.voiceml.models.ListMessagesParams;
@@ -209,7 +210,7 @@ class SmokeTest {
         String expectedAuth =
                 "Basic " + Base64.getEncoder().encodeToString("ACtest:secret".getBytes(StandardCharsets.UTF_8));
         assertThat(r.authorization).isEqualTo(expectedAuth);
-        assertThat(r.userAgent).startsWith("voiceml-java/0.9.5");
+        assertThat(r.userAgent).startsWith("voiceml-java/0.9.6");
     }
 
     @Test
@@ -286,7 +287,8 @@ class SmokeTest {
     void error501MapsToNotImplementedException() {
         handle("/2010-04-01/Accounts/ACtest/Calls/CA1/UserDefinedMessages", 501,
                 "{\"code\":20501,\"message\":\"Not Implemented\"}");
-        assertThatThrownBy(() -> client().calls().sendUserDefinedMessage("CA1"))
+        assertThatThrownBy(() -> client().calls().sendUserDefinedMessage("CA1",
+                        CreateUserDefinedMessageRequest.builder().content("hello").build()))
                 .isInstanceOf(NotImplementedException.class);
     }
 
@@ -768,7 +770,7 @@ class SmokeTest {
 
     @Test
     void versionIs092() {
-        assertThat(com.voicetel.voiceml.Version.VERSION).isEqualTo("0.9.5");
+        assertThat(com.voicetel.voiceml.Version.VERSION).isEqualTo("0.9.6");
     }
 
     @Test
