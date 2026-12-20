@@ -30,7 +30,8 @@ The official Java client for the [VoiceML REST API](https://voicetel.com/docs/ap
 
 ## ✨ Features
 
-- **Covers 346 of the 346 operations** in the public OpenAPI document, checked on every build by a spec-driven contract test. The test calls every public method against mock hosts and checks the path, host, auth, parameters and response models against the spec.
+- **Verified source snapshot:** at [`9ba42e9`](https://github.com/voicetel/voiceml-java-sdk/commit/9ba42e9b3580a9d4814e02a0d7b801daaab74bff), the spec-driven contract test covers **346 of 346 operations** in the vendored OpenAPI 0.9.7 document. It calls every public method against mock hosts and checks the path, host, auth, parameters and response models against the spec.
+- **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - **Typed models** for every request and response. Unknown response fields are ignored, and an enum value this SDK version does not know yet decodes to `UNKNOWN` instead of failing.
 - **Standard runtime.** Built on `java.net.http.HttpClient` (Java 11+). The only runtime dependencies are `jackson-databind`, `jackson-core` and `jackson-annotations`, kept aligned through `jackson-bom`. The jar declares `Automatic-Module-Name: com.voicetel.voiceml`.
 - **Safe retries.** Idempotent requests retry on 429 and 5xx. `POST` is never re-sent after the server may have received it, so a retry never places a call or sends a message twice. `Retry-After` is honoured in both forms.
