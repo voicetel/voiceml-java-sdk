@@ -5,11 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.voicetel.voiceml.models.Application;
 import com.voicetel.voiceml.models.ApplicationList;
 import com.voicetel.voiceml.models.Call;
+import com.voicetel.voiceml.models.CallEvent;
 import com.voicetel.voiceml.models.CallList;
 import com.voicetel.voiceml.models.CallPayment;
 import com.voicetel.voiceml.models.CallTranscription;
 import com.voicetel.voiceml.models.Conference;
 import com.voicetel.voiceml.models.ConferenceList;
+import com.voicetel.voiceml.models.EventsList;
 import com.voicetel.voiceml.models.IncomingPhoneNumber;
 import com.voicetel.voiceml.models.IncomingPhoneNumberList;
 import com.voicetel.voiceml.models.Message;
@@ -41,10 +43,13 @@ import com.voicetel.voiceml.models.Key;
 import com.voicetel.voiceml.models.KeyList;
 import com.voicetel.voiceml.models.MessageFeedback;
 import com.voicetel.voiceml.models.NewKey;
+import com.voicetel.voiceml.models.Notification;
+import com.voicetel.voiceml.models.NotificationsList;
 import com.voicetel.voiceml.models.SipAuthDomainMapping;
 import com.voicetel.voiceml.models.SipAuthDomainMappingList;
 import com.voicetel.voiceml.models.UsageRecord;
 import com.voicetel.voiceml.models.UsageRecordList;
+import com.voicetel.voiceml.models.UserDefinedMessage;
 import com.voicetel.voiceml.models.UserDefinedMessageSubscription;
 
 import org.junit.jupiter.api.DynamicTest;
@@ -55,12 +60,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -135,20 +137,6 @@ class ConformanceTest {
 
     private static final Map<String, ErrorExpectation> ERROR_FIXTURES = errorFixtures();
 
-    /**
-     * Unmodelled operation IDs — same skip set as the Go/Python/TS harnesses.
-     * These operations are compat stubs that decode permissively elsewhere
-     * (Notifications/Events/UserDefinedMessage).
-     */
-    private static final Set<String> SKIP_OPS = new HashSet<>(Arrays.asList(
-            "ListCallEvent",
-            "ListCallNotification",
-            "FetchCallNotification",
-            "ListNotification",
-            "FetchNotification",
-            "CreateUserDefinedMessage"
-    ));
-
     @TestFactory
     @EnabledIfEnvironmentVariable(named = FIXTURES_ENV, matches = ".+",
             disabledReason = FIXTURES_ENV + " is not set (private fixture corpus); "
@@ -209,9 +197,6 @@ class ConformanceTest {
         String opId = entry.path("operation_id").asText();
         if (entry.path("status").asInt() >= 400) {
             runError(entry, fixturePath);
-            return;
-        }
-        if (SKIP_OPS.contains(opId)) {
             return;
         }
         byte[] body = Files.readAllBytes(fixturePath);
@@ -595,6 +580,75 @@ class ConformanceTest {
                 break;
             }
 
+            case "ListCallEvent": {
+                EventsList v = MAPPER.readValue(body, EventsList.class);
+                JsonNode expected = MAPPER.readTree(body);
+                assertThat(v.getUri()).as("EventsList.uri").isNotEmpty();
+                assertThat(v.getEvents()).as("EventsList.events")
+                        .hasSize(expected.path("events").size());
+                for (int i = 0; i < expected.path("events").size(); i++) {
+                    JsonNode expectedEvent = expected.path("events").get(i);
+                    CallEvent event = v.getEvents().get(i);
+                    assertThat(event.getRequest()).as("CallEvent.request (" + opId + ", row " + i + ")")
+                            .isNotNull();
+                    assertThat(event.getRequest().getMethod()).as("CallEvent.request.method (" + opId + ")")
+                            .isEqualTo(expectedEvent.path("request").path("method").asText());
+                    assertThat(event.getResponse()).as("CallEvent.response (" + opId + ", row " + i + ")")
+                            .isNotNull();
+                    assertThat(event.getResponse().getResponseCode()).as("CallEvent.response.response_code")
+                            .isEqualTo(expectedEvent.path("response").path("response_code").asInt());
+                }
+                break;
+            }
+            case "ListCallNotification":
+            case "ListNotification": {
+                NotificationsList v = MAPPER.readValue(body, NotificationsList.class);
+                JsonNode expected = MAPPER.readTree(body);
+                assertThat(v.getUri()).as("NotificationsList.uri (" + opId + ")").isNotEmpty();
+                assertThat(v.getNotifications()).as("NotificationsList.notifications (" + opId + ")")
+                        .hasSize(expected.path("notifications").size());
+                for (int i = 0; i < expected.path("notifications").size(); i++) {
+                    JsonNode expectedNotification = expected.path("notifications").get(i);
+                    Notification notification = v.getNotifications().get(i);
+                    assertThat(notification.getSid()).as("Notification.sid (" + opId + ")")
+                            .isEqualTo(expectedNotification.path("sid").asText());
+                    assertThat(notification.getAccountSid()).as("Notification.account_sid (" + opId + ")")
+                            .isEqualTo(expectedNotification.path("account_sid").asText());
+                    assertThat(notification.getCallSid()).as("Notification.call_sid (" + opId + ")")
+                            .isEqualTo(expectedNotification.path("call_sid").asText());
+                    assertThat(notification.getUri()).as("Notification.uri (" + opId + ")")
+                            .isEqualTo(expectedNotification.path("uri").asText());
+                }
+                break;
+            }
+            case "FetchCallNotification":
+            case "FetchNotification": {
+                Notification v = MAPPER.readValue(body, Notification.class);
+                JsonNode expected = MAPPER.readTree(body);
+                assertThat(v.getSid()).as("Notification.sid (" + opId + ")")
+                        .isEqualTo(expected.path("sid").asText());
+                assertThat(v.getAccountSid()).as("Notification.account_sid (" + opId + ")")
+                        .isEqualTo(expected.path("account_sid").asText());
+                assertThat(v.getCallSid()).as("Notification.call_sid (" + opId + ")")
+                        .isEqualTo(expected.path("call_sid").asText());
+                assertThat(v.getUri()).as("Notification.uri (" + opId + ")")
+                        .isEqualTo(expected.path("uri").asText());
+                break;
+            }
+            case "CreateUserDefinedMessage": {
+                UserDefinedMessage v = MAPPER.readValue(body, UserDefinedMessage.class);
+                JsonNode expected = MAPPER.readTree(body);
+                assertThat(v.getSid()).as("UserDefinedMessage.sid")
+                        .isEqualTo(expected.path("sid").asText());
+                assertThat(v.getAccountSid()).as("UserDefinedMessage.account_sid")
+                        .isEqualTo(expected.path("account_sid").asText());
+                assertThat(v.getCallSid()).as("UserDefinedMessage.call_sid")
+                        .isEqualTo(expected.path("call_sid").asText());
+                assertThat(v.getDateCreated()).as("UserDefinedMessage.date_created")
+                        .isEqualTo(expected.path("date_created").asText());
+                break;
+            }
+
             // ---------- Resources not (yet) modelled as Java POJOs ----------
             // Mirrors the Go harness's `&map[string]any{}` dispatch: decode into
             // a generic JsonNode and assert presence of the Twilio-documented
@@ -676,7 +730,7 @@ class ConformanceTest {
 
             default:
                 throw new AssertionError("conformance harness: no mapping for operation_id=" + opId
-                        + " (fixture=" + fixturePath + "). Add a case or extend SKIP_OPS.");
+                        + " (fixture=" + fixturePath + "). Add an explicit mapping.");
         }
     }
 }
