@@ -33,7 +33,7 @@ import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Wire-level coverage for the canonical 0.9.6 operations and model shapes. */
+/** Wire-level coverage for the canonical 0.9.7 operations and model shapes. */
 class V096Test {
 
     private static final String ACCOUNT = "ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX";

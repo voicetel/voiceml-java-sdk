@@ -43,6 +43,7 @@ import com.voicetel.voiceml.models.MessageFeedback;
 import com.voicetel.voiceml.models.NewKey;
 import com.voicetel.voiceml.models.SipAuthDomainMapping;
 import com.voicetel.voiceml.models.SipAuthDomainMappingList;
+import com.voicetel.voiceml.models.UsageRecord;
 import com.voicetel.voiceml.models.UsageRecordList;
 import com.voicetel.voiceml.models.UserDefinedMessageSubscription;
 
@@ -566,6 +567,20 @@ class ConformanceTest {
                 UsageRecordList v = MAPPER.readValue(body, UsageRecordList.class);
                 assertThat(v.getUri()).as("UsageRecordList.uri (" + opId + ")").isNotEmpty();
                 assertThat(v.getUsageRecords()).as("UsageRecordList.usage_records (" + opId + ")").isNotNull();
+                JsonNode expectedRecords = MAPPER.readTree(body).path("usage_records");
+                assertThat(v.getUsageRecords()).hasSize(expectedRecords.size());
+                for (int i = 0; i < expectedRecords.size(); i++) {
+                    UsageRecord record = v.getUsageRecords().get(i);
+                    JsonNode expectedCategory = expectedRecords.get(i).path("category");
+                    if (expectedCategory.isNull()) {
+                        assertThat(record.getCategory())
+                                .as("UsageRecord.category (" + opId + ", row " + i + ")").isNull();
+                    } else {
+                        assertThat(record.getCategory())
+                                .as("UsageRecord.category (" + opId + ", row " + i + ")")
+                                .isEqualTo(expectedCategory.asText());
+                    }
+                }
                 if (entry.path("example_name").asText().equals("readFull")) {
                     assertThat(v.getUsageRecords()).hasSize(1);
                     assertThat(v.getUsageRecords().get(0).getAccountSid())
