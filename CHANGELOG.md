@@ -5,6 +5,20 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 [Semantic Versioning](https://semver.org/). Earlier releases are described on the
 [GitHub Releases](https://github.com/voicetel/voiceml-java-sdk/releases) page.
 
+## [0.9.9] - 2026-12-20
+
+Rebuilt against canonical OpenAPI 0.9.9 (346 operations). The only SDK-visible change from 0.9.8
+is a new request field on the recording-create endpoint.
+
+### Added
+
+- Recording-create (`StartRecordingRequest`): `Trim` — `trim-silence` trims leading and trailing
+  silence from the finished recording; the REST default is `do-not-trim`, unlike the `<Record>` verb.
+
+### Dependencies
+
+- maven-surefire-plugin 3.6.1 → 3.7.0.
+
 ## [0.9.8] - 2026-12-20
 
 Rebuilt against canonical OpenAPI 0.9.8 (346 operations). 0.9.6 and 0.9.7 were never released, so
