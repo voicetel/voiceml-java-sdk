@@ -466,7 +466,7 @@ class SpecContractTest {
         }
         int covered = (int) spec.ops.stream().filter(o -> coveredHosts.containsKey(o.id())).count();
         System.out.println("[contract] coverage: " + covered + "/" + spec.ops.size() + " operations");
-        assertThat(spec.ops).hasSize(346);
+        assertThat(spec.ops).hasSize(349);
         assertThat(missing).as("spec operations no SDK method reaches").isEmpty();
         assertThat(covered).isEqualTo(spec.ops.size());
     }
