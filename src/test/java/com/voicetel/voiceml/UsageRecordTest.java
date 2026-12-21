@@ -30,7 +30,7 @@ class UsageRecordTest {
             spec = MAPPER.readTree(in);
         }
 
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.9");
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.11");
         JsonNode category = spec.path("components").path("schemas").path("UsageRecord")
                 .path("properties").path("category");
         assertThat(category.path("type").toString()).isEqualTo("[\"string\",\"null\"]");
