@@ -5,6 +5,20 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 [Semantic Versioning](https://semver.org/). Earlier releases are described on the
 [GitHub Releases](https://github.com/voicetel/voiceml-java-sdk/releases) page.
 
+## [0.9.12] - 2026-12-21
+
+Rebuilt against final canonical OpenAPI 0.9.12 (349 operations).
+
+### Added
+
+- `client.voiceV1().archivedCalls()` with `delete(String, String)` and a `LocalDate` overload:
+  `DELETE /v1/Archives/{Date}/Calls/{Sid}`. Deletion affects only the archived Bulk Export record;
+  unknown calls and repeated deletion are idempotent 204 responses, and the live Voice API call is
+  not deleted.
+- `client.voiceV1().exportDays()` with `list()` and `fetch(String)` / `fetch(LocalDate)`:
+  list exported Calls Day metadata and fetch gzip JSON-lines Day files through their presigned
+  redirects.
+
 ## [0.9.11] - 2026-12-21
 
 Rebuilt against canonical OpenAPI 0.9.11 (346 operations), including the 0.9.10 Message Feedback
