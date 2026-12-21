@@ -4,8 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Form body for {@code POST …/Messages/{Sid}/Feedback.json}. Only the properties you set are sent;
- * an omitted {@code Outcome} is reported as {@code unconfirmed}.
+ * Form body for {@code POST …/Messages/{Sid}/Feedback.json}. {@code Outcome} is required and must
+ * be {@code confirmed} or {@code unconfirmed}.
  */
 public final class CreateMessageFeedbackRequest {
 
@@ -42,8 +42,7 @@ public final class CreateMessageFeedbackRequest {
         }
 
         /**
-         * @param v {@code Outcome}: {@code confirmed} or {@code unconfirmed}; any other value is
-         *     reported as {@code unconfirmed}
+         * @param v required {@code Outcome}: {@code confirmed} or {@code unconfirmed}
          * @return this builder
          */
         public Builder outcome(String v) {

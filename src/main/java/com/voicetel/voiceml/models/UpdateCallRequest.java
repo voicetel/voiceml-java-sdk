@@ -26,6 +26,7 @@ public final class UpdateCallRequest {
     private final String statusCallback;
     private final String statusCallbackMethod;
     private final List<String> statusCallbackEvent;
+    private final Integer timeLimit;
 
     private UpdateCallRequest(Builder b) {
         this.status = b.status;
@@ -37,6 +38,7 @@ public final class UpdateCallRequest {
         this.statusCallback = b.statusCallback;
         this.statusCallbackMethod = b.statusCallbackMethod;
         this.statusCallbackEvent = b.statusCallbackEvent;
+        this.timeLimit = b.timeLimit;
     }
 
     public Map<String, Object> toForm() {
@@ -50,6 +52,7 @@ public final class UpdateCallRequest {
         if (statusCallback != null) form.put("StatusCallback", statusCallback);
         if (statusCallbackMethod != null) form.put("StatusCallbackMethod", statusCallbackMethod);
         if (statusCallbackEvent != null) form.put("StatusCallbackEvent", statusCallbackEvent);
+        if (timeLimit != null) form.put("TimeLimit", timeLimit);
         return form;
     }
 
@@ -67,6 +70,7 @@ public final class UpdateCallRequest {
         private String statusCallback;
         private String statusCallbackMethod;
         private List<String> statusCallbackEvent;
+        private Integer timeLimit;
 
         public Builder status(String s) { this.status = s; return this; }
         public Builder twiml(String s) { this.twiml = s; return this; }
@@ -77,6 +81,8 @@ public final class UpdateCallRequest {
         public Builder statusCallback(String s) { this.statusCallback = s; return this; }
         public Builder statusCallbackMethod(String s) { this.statusCallbackMethod = s; return this; }
         public Builder statusCallbackEvent(List<String> v) { this.statusCallbackEvent = v; return this; }
+        /** {@code TimeLimit}: re-arms the maximum duration from answer; -1 removes the cap */
+        public Builder timeLimit(Integer v) { this.timeLimit = v; return this; }
 
         public UpdateCallRequest build() {
             return new UpdateCallRequest(this);

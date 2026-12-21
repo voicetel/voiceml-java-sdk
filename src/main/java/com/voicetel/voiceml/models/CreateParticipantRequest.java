@@ -9,6 +9,7 @@ public final class CreateParticipantRequest {
 
     private final String from;
     private final String to;
+    private final String byoc;
     private final String label;
     private final Boolean muted;
     private final Boolean startConferenceOnEnter;
@@ -50,6 +51,7 @@ public final class CreateParticipantRequest {
     private CreateParticipantRequest(Builder b) {
         this.from = b.from;
         this.to = b.to;
+        this.byoc = b.byoc;
         this.label = b.label;
         this.muted = b.muted;
         this.startConferenceOnEnter = b.startConferenceOnEnter;
@@ -93,6 +95,7 @@ public final class CreateParticipantRequest {
         Map<String, Object> form = new LinkedHashMap<>();
         form.put("From", from);
         form.put("To", to);
+        if (byoc != null) form.put("Byoc", byoc);
         if (label != null) form.put("Label", label);
         if (muted != null) form.put("Muted", muted);
         if (startConferenceOnEnter != null) form.put("StartConferenceOnEnter", startConferenceOnEnter);
@@ -140,6 +143,7 @@ public final class CreateParticipantRequest {
     public static final class Builder {
         private String from;
         private String to;
+        private String byoc;
         private String label;
         private Boolean muted;
         private Boolean startConferenceOnEnter;
@@ -180,6 +184,8 @@ public final class CreateParticipantRequest {
 
         public Builder from(String v) { this.from = v; return this; }
         public Builder to(String v) { this.to = v; return this; }
+        /** {@code Byoc}: BYOC trunk SID used when {@code To} is a telephone number */
+        public Builder byoc(String v) { this.byoc = v; return this; }
         public Builder label(String v) { this.label = v; return this; }
         public Builder muted(Boolean v) { this.muted = v; return this; }
         public Builder startConferenceOnEnter(Boolean v) { this.startConferenceOnEnter = v; return this; }

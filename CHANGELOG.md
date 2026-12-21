@@ -5,6 +5,26 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 [Semantic Versioning](https://semver.org/). Earlier releases are described on the
 [GitHub Releases](https://github.com/voicetel/voiceml-java-sdk/releases) page.
 
+## [0.9.11] - 2026-12-21
+
+Rebuilt against canonical OpenAPI 0.9.11 (346 operations), including the 0.9.10 Message Feedback
+contract update.
+
+### Added
+
+- Call update (`UpdateCallRequest`): `TimeLimit` — re-arms the call's maximum duration from answer;
+  `-1` removes the cap.
+- Conference participants create (`CreateParticipantRequest`): `Byoc` — BYOC trunk SID used when
+  `To` is a telephone number.
+
+### Changed
+
+- Message Feedback create (`CreateMessageFeedbackRequest`): `Outcome` is now required. The
+  no-argument `messages().createFeedback(String)` overload was removed; callers must pass a body
+  with `outcome("confirmed")` or `outcome("unconfirmed")`. A missing outcome is rejected locally
+  with `ValidationException`. The server now answers 200 (was 201) and returns 400 for missing or
+  invalid outcomes or an unknown message.
+
 ## [0.9.9] - 2026-12-20
 
 Rebuilt against canonical OpenAPI 0.9.9 (346 operations). The only SDK-visible change from 0.9.8

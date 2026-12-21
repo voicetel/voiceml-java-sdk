@@ -315,22 +315,22 @@ class NewOperationsTest {
     @Test
     void messageFeedbackCreate() throws IOException {
         try (MockHttp mock = new MockHttp()) {
-            mock.respond(201, "{\"account_sid\":\"" + ACCOUNT + "\",\"message_sid\":\"SM1\","
+            mock.respond(200, "{\"account_sid\":\"" + ACCOUNT + "\",\"message_sid\":\"SM1\","
                     + "\"outcome\":\"confirmed\",\"date_created\":\"Sat, 17 Oct 2026 10:00:00 +0000\","
                     + "\"date_updated\":\"Sat, 17 Oct 2026 10:00:00 +0000\","
                     + "\"uri\":\"/2010-04-01/Accounts/" + ACCOUNT + "/Messages/SM1/Feedback.json\"}");
             VoicemlClient c = mock.client(0);
             MessageFeedback fb = c.messages().createFeedback("SM1", CreateMessageFeedbackRequest.builder()
                     .outcome("confirmed").build());
-            c.messages().createFeedback("SM1");
             assertThat(fb.getOutcome()).isEqualTo("confirmed");
             assertThat(fb.getMessageSid()).isEqualTo("SM1");
+            assertThat(mock.requests).hasSize(1);
             assertThat(mock.requests.get(0).method).isEqualTo("POST");
             assertThat(mock.requests.get(0).rawPath).isEqualTo(A + "/Messages/SM1/Feedback.json");
             assertThat(mock.requests.get(0).header("Content-Type")).isEqualTo("application/x-www-form-urlencoded");
             assertThat(mock.requests.get(0).body).isEqualTo("Outcome=confirmed");
-            assertThat(mock.requests.get(1).body).isEmpty();
-            assertThat(mock.requests.get(1).header("Content-Type")).isNull();
+            assertThatThrownBy(() -> c.messages().createFeedback("SM1", CreateMessageFeedbackRequest.builder().build()))
+                    .isInstanceOf(ValidationException.class);
         }
     }
 

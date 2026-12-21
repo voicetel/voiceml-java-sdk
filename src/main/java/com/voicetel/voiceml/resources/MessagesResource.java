@@ -88,28 +88,19 @@ public final class MessagesResource extends BaseResource {
     // --- /Messages/{MessageSid}/Feedback ---
 
     /**
-     * {@code POST /Messages/{MessageSid}/Feedback.json}: submit delivery feedback for a Message.
-     * An omitted {@code Outcome} is reported as {@code unconfirmed}.
-     *
-     * @param messageSid the message SID
-     * @return the echoed Feedback resource
-     */
-    public MessageFeedback createFeedback(String messageSid) {
-        return createFeedback(messageSid, null);
-    }
-
-    /**
      * {@code POST /Messages/{MessageSid}/Feedback.json}: submit delivery feedback for a Message
-     * with an {@code Outcome} ({@code confirmed} or {@code unconfirmed}).
+     * with a required {@code Outcome} ({@code confirmed} or {@code unconfirmed}).
      *
      * @param messageSid the message SID
-     * @param body the feedback ({@code Outcome}), or {@code null}
+     * @param body the feedback with required {@code Outcome}
      * @return the echoed Feedback resource
      */
     public MessageFeedback createFeedback(String messageSid, CreateMessageFeedbackRequest body) {
-        Map<String, Object> form = body != null ? body.toForm() : null;
+        if (body == null || body.getOutcome() == null) {
+            throw new ValidationException("Message Feedback requires Outcome");
+        }
         return decode(
-                transport.request("POST", accountPath("Messages", messageSid, "Feedback"), null, form),
+                transport.request("POST", accountPath("Messages", messageSid, "Feedback"), null, body.toForm()),
                 MessageFeedback.class);
     }
 
