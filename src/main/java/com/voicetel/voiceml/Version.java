@@ -4,7 +4,7 @@ package com.voicetel.voiceml;
 public final class Version {
 
     /** Current SDK version. Used in the default {@code User-Agent}. */
-    public static final String VERSION = "0.9.13";
+    public static final String VERSION = "0.9.16";
 
     private Version() {}
 }

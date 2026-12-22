@@ -57,6 +57,12 @@ public final class ConversationsV1ServiceConversationMessagesResource extends Ba
         transport.request("DELETE", base() + "/" + seg(messageSid), null, null);
     }
 
+    /** Sub-resource handle for {@code .../Messages/{MessageSid}/ChannelMetadata}. */
+    public ConversationsV1ServiceConversationMessageChannelMetadataResource channelMetadata(String messageSid) {
+        return new ConversationsV1ServiceConversationMessageChannelMetadataResource(
+                transport, chatServiceSid, conversationSid, messageSid);
+    }
+
     /** Sub-resource handle for {@code .../Messages/{MessageSid}/Receipts}. */
     public ConversationsV1ServiceConversationMessageReceiptsResource receipts(String messageSid) {
         return new ConversationsV1ServiceConversationMessageReceiptsResource(
