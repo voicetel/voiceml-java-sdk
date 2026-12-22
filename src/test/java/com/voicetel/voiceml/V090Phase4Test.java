@@ -467,7 +467,7 @@ class V090Phase4Test {
         WireAssert.exactPairs(r.query, "Identity=alice");
     }
 
-    // --- ServiceUserConversation (list-only) ---
+    // --- ServiceUserConversation ---
 
     @Test
     void serviceUserConversationsList() {

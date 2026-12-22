@@ -5,6 +5,43 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 [Semantic Versioning](https://semver.org/). Earlier releases are described on the
 [GitHub Releases](https://github.com/voicetel/voiceml-java-sdk/releases) page.
 
+## [0.9.16] - 2026-12-22
+
+Rebuilt against canonical OpenAPI 0.9.16 (201 paths, 355 operations; canonical snapshot SHA-256
+`7c12f4e936b6905174dfcddd998a8d61d9882e025eb0220715269d88f8e8eff1`; vendored fixture SHA-256
+`83f186d65a77fd566070c725fceb89ac23855bd47ebb48d4918a760928cefd2e` after the established public
+base-URL substitution). This release includes the SDK-visible changes introduced in OpenAPI 0.9.14,
+0.9.15 and 0.9.16.
+
+### Added
+
+- Account- and service-scoped Message ChannelMetadata are available through
+  `conversations().messages(...).channelMetadata(...).fetch()` and the equivalent service scope.
+  Both methods decode `ConversationsV1ConversationMessageChannelMetadata` on the Conversations host.
+- `services().scope(...).users().conversations(...)` now provides `fetch`, `update` and `delete` for
+  `/v1/Services/{ChatServiceSid}/Users/{UserSid}/Conversations/{ConversationSid}`. Updates use
+  `UpdateConversationsV1ServiceUserConversationRequest`, with optional `lastReadMessageIndex`,
+  `lastReadTimestamp` and `notificationLevel` builder fields, and return the existing
+  `ConversationsV1ServiceUserConversation` model.
+- Account- and service-scoped Conversation webhook create and update builders support repeated
+  `Configuration.Filters` and `Configuration.Triggers` plus `Configuration.ReplayAfter`. Their
+  dotted form names and value types match the API contract; updates accept `ReplayAfter` too.
+
+### Breaking changes
+
+- `ConversationsV1ConfigAddressList` now decodes the required `address_configurations` response
+  property. Use `getAddressConfigurations()` / `setAddressConfigurations(...)` instead of the former
+  `Addresses` accessors.
+
+### Changed
+
+- Both Conversation Message Receipt models preserve a JSON `null` status through their nullable
+  `String` status fields and getters.
+- The SIP provisioning-code schema uses the valid `AB23-CDEF` example and documents its
+  nine-character minimum/maximum length and allowed-character pattern.
+- Contract expectations now cover all 355 operations across 201 paths. Exactly 55 operations
+  continue to declare `Idempotency-Key` support.
+
 ## [0.9.13] - 2026-12-22
 
 Rebuilt against canonical OpenAPI 0.9.13 (198 paths, 350 operations; canonical snapshot SHA-256

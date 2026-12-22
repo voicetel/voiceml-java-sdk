@@ -27,7 +27,7 @@ class V0913Test {
     void provisionCodeUsesExactFormAndDecodesCreatedResponse() throws IOException {
         try (MockHttp mock = new MockHttp()) {
             String body = "{\"sid\":\"PG77777777777777777777777777777777\","
-                    + "\"code\":\"AB12-CD34\",\"expires_at\":\"2027-01-21T10:00:00Z\"}";
+                    + "\"code\":\"AB23-CDEF\",\"expires_at\":\"2027-01-21T10:00:00Z\"}";
             mock.respond(201, body).respond(201, body);
             VoicemlClient client = mock.client(0);
 
@@ -38,9 +38,9 @@ class V0913Test {
                     CreateSipProvisionCodeRequest.builder().domain("acme.vml.voice.tel").build());
 
             assertThat(code.getSid()).isEqualTo("PG77777777777777777777777777777777");
-            assertThat(code.getCode()).isEqualTo("AB12-CD34");
+            assertThat(code.getCode()).isEqualTo("AB23-CDEF");
             assertThat(code.getExpiresAt()).isEqualTo("2027-01-21T10:00:00Z");
-            assertThat(fullDomain.getCode()).isEqualTo("AB12-CD34");
+            assertThat(fullDomain.getCode()).isEqualTo("AB23-CDEF");
             assertThat(mock.requests).hasSize(2);
             for (MockHttp.Req request : mock.requests) {
                 assertThat(request.method + " " + request.rawPath).isEqualTo("POST " + PATH);
@@ -62,7 +62,7 @@ class V0913Test {
             spec = MAPPER.readTree(in);
         }
 
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.13");
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.16");
         JsonNode operation = spec.path("paths").path(TEMPLATE_PATH).path("post");
         assertThat(operation.path("operationId").asText())
                 .isEqualTo("sip_credentials.provision_codes.create");
