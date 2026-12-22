@@ -5,6 +5,22 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 [Semantic Versioning](https://semver.org/). Earlier releases are described on the
 [GitHub Releases](https://github.com/voicetel/voiceml-java-sdk/releases) page.
 
+## [0.9.13] - 2026-12-22
+
+Rebuilt against canonical OpenAPI 0.9.13 (198 paths, 350 operations; canonical snapshot SHA-256
+`ea1344b9994190cd4c3047341c7a217283b16978b6412d8f56030abd24395612`; vendored fixture SHA-256
+`79b6c6271105f9f098c0a331694043863eadebcf0de548618be04c15b71aba82` after the established public
+base-URL substitution).
+
+### Added
+
+- `client.sip().credentialLists().createProvisionCode(...)` for
+  `POST /SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json`. This VoiceML
+  extension mints a single-use 30-day device activation code and decodes the 201 response into
+  `SipProvisionCode`. `CreateSipProvisionCodeRequest.domain(...)` accepts a bare label or a full
+  `<label>.vml.voice.tel` name, and `client.withIdempotencyKey(...)` supplies the optional
+  `Idempotency-Key` header.
+
 ## [0.9.12] - 2026-12-21
 
 Rebuilt against final canonical OpenAPI 0.9.12 (349 operations).

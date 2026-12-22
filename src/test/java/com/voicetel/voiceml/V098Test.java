@@ -62,8 +62,8 @@ class V098Test {
 
     @Test
     void vendoredSpecIsCanonical099() throws IOException {
-        assertThat(spec().path("info").path("version").asText()).isEqualTo("0.9.12");
-        assertThat(Version.VERSION).isEqualTo("0.9.12");
+        assertThat(spec().path("info").path("version").asText()).isEqualTo("0.9.13");
+        assertThat(Version.VERSION).isEqualTo("0.9.13");
     }
 
     @Test
@@ -418,7 +418,7 @@ class V098Test {
             }
         }
         assertThat(mismatches).isEmpty();
-        assertThat(declaring).isEqualTo(54);
+        assertThat(declaring).isEqualTo(55);
         assertThat(Transport.acceptsIdempotencyKey("POST", null)).isFalse();
     }
 }

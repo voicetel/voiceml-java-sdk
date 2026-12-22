@@ -1,14 +1,17 @@
 package com.voicetel.voiceml.resources;
 
 import com.voicetel.voiceml.Transport;
+import com.voicetel.voiceml.VoicemlClient;
 import com.voicetel.voiceml.models.CreateSipCredentialListRequest;
 import com.voicetel.voiceml.models.CreateSipCredentialRequest;
+import com.voicetel.voiceml.models.CreateSipProvisionCodeRequest;
 import com.voicetel.voiceml.models.ListPageParams;
 import com.voicetel.voiceml.models.ListSipParams;
 import com.voicetel.voiceml.models.SipCredential;
 import com.voicetel.voiceml.models.SipCredentialList;
 import com.voicetel.voiceml.models.SipCredentialListList;
 import com.voicetel.voiceml.models.SipCredentialListPage;
+import com.voicetel.voiceml.models.SipProvisionCode;
 import com.voicetel.voiceml.models.UpdateSipCredentialListRequest;
 import com.voicetel.voiceml.models.UpdateSipCredentialRequest;
 
@@ -95,5 +98,22 @@ public final class SipCredentialListsResource extends BaseResource {
     public void deleteCredential(String credentialListSid, String credentialSid) {
         transport.request("DELETE",
                 accountPath("SIP", "CredentialLists", credentialListSid, "Credentials", credentialSid), null, null);
+    }
+
+    /**
+     * Mint a single-use 30-day activation code that lets a SIP device configure itself through this
+     * VoiceML extension. Use {@link VoicemlClient#withIdempotencyKey(String)} for an optional replay
+     * key.
+     *
+     * @param credentialListSid the parent credential-list SID
+     * @param credentialSid the credential SID
+     * @param body the required provisioning domain
+     * @return the activation code, shown once
+     */
+    public SipProvisionCode createProvisionCode(String credentialListSid, String credentialSid,
+                                                CreateSipProvisionCodeRequest body) {
+        Map<String, Object> form = body != null ? body.toForm() : null;
+        return decode(transport.request("POST", accountPath("SIP", "CredentialLists", credentialListSid,
+                "Credentials", credentialSid, "ProvisionCodes"), null, form), SipProvisionCode.class);
     }
 }
