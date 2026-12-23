@@ -2,6 +2,7 @@ package com.voicetel.voiceml.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.Map;
 
 /**
  * A Messaging Service — Twilio {@code MG…} resource, served on
@@ -37,6 +38,8 @@ public class MessagingService {
     @JsonProperty("usecase") private String usecase;
     @JsonProperty("use_inbound_webhook_on_number") private Boolean useInboundWebhookOnNumber;
     @JsonProperty("advanced_opt_out") private Boolean advancedOptOut;
+    @JsonProperty("links") private Map<String, String> links;
+    @JsonProperty("us_app_to_person_registered") private Boolean usAppToPersonRegistered;
 
     public String getSid() { return sid; }
     public String getAccountSid() { return accountSid; }
@@ -83,4 +86,8 @@ public class MessagingService {
     public void setUseInboundWebhookOnNumber(Boolean v) { this.useInboundWebhookOnNumber = v; }
     public Boolean getAdvancedOptOut() { return advancedOptOut; }
     public void setAdvancedOptOut(Boolean advancedOptOut) { this.advancedOptOut = advancedOptOut; }
+    public Map<String, String> getLinks() { return links; }
+    public void setLinks(Map<String, String> links) { this.links = links; }
+    public Boolean getUsAppToPersonRegistered() { return usAppToPersonRegistered; }
+    public void setUsAppToPersonRegistered(Boolean usAppToPersonRegistered) { this.usAppToPersonRegistered = usAppToPersonRegistered; }
 }

@@ -2,7 +2,7 @@
 
 The official Java client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/), VoiceTel's Twilio-compatible voice and messaging API, with typed Jackson models on the standard `java.net.http` transport.
 
-![Version](https://img.shields.io/badge/version-0.9.17-blue)
+![Version](https://img.shields.io/badge/version-0.9.18-blue)
 ![Java](https://img.shields.io/badge/java-11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
 [![CI](https://github.com/voicetel/voiceml-java-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/voicetel/voiceml-java-sdk/actions/workflows/ci.yml)
@@ -30,7 +30,7 @@ The official Java client for the [VoiceML REST API](https://voicetel.com/docs/ap
 
 ## ✨ Features
 
-- **Verified source snapshot:** at [`v0.9.17`](https://github.com/voicetel/voiceml-java-sdk/releases/tag/v0.9.17), the spec-driven contract test covers **355 of 355 operations** in the vendored OpenAPI 0.9.17 document. It calls every public method against mock hosts and checks the path, host, auth, parameters and response models against the spec.
+- **Verified source snapshot:** at [`v0.9.18`](https://github.com/voicetel/voiceml-java-sdk/releases/tag/v0.9.18), the spec-driven contract test covers **355 of 355 operations** in the vendored OpenAPI 0.9.18 document. It calls every public method against mock hosts and checks the path, host, auth, parameters and response models against the spec.
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - **Typed models** for every request and response. Unknown response fields are ignored, and an enum value this SDK version does not know yet decodes to `UNKNOWN` instead of failing.
 - **Standard runtime.** Built on `java.net.http.HttpClient` (Java 11+). The only runtime dependencies are `jackson-databind`, `jackson-core` and `jackson-annotations`, kept aligned through `jackson-bom`. The jar declares `Automatic-Module-Name: com.voicetel.voiceml`.
@@ -47,23 +47,23 @@ The official Java client for the [VoiceML REST API](https://voicetel.com/docs/ap
 <dependency>
   <groupId>com.voicetel</groupId>
   <artifactId>voiceml</artifactId>
-  <version>0.9.17</version>
+  <version>0.9.18</version>
 </dependency>
 ```
 
 ### Gradle (Groovy DSL)
 
 ```groovy
-implementation 'com.voicetel:voiceml:0.9.17'
+implementation 'com.voicetel:voiceml:0.9.18'
 ```
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("com.voicetel:voiceml:0.9.17")
+implementation("com.voicetel:voiceml:0.9.18")
 ```
 
-Requires Java 11 or later. The latest release on Maven Central is 0.9.17. Changes since 0.9.5, including the breaking ones, are listed under **0.9.8**, **0.9.9**, **0.9.11**, and **0.9.17** in [CHANGELOG.md](CHANGELOG.md).
+Requires Java 11 or later. The latest release on Maven Central is 0.9.18. Changes since 0.9.5, including the breaking ones, are listed under **0.9.8**, **0.9.9**, **0.9.11**, and **0.9.18** in [CHANGELOG.md](CHANGELOG.md).
 
 ## 🏁 Quickstart
 
