@@ -599,14 +599,14 @@ class V090Phase4Test {
 
         ConversationsV1ServiceBindingList page = client().conversationsV1().services().scope(IS_SID).bindings()
                 .list(ListConversationsV1ServiceBindingsParams.builder()
-                        .bindingType("apn").identity("alice").pageSize(50).build());
+                        .bindingType(java.util.List.of("apn", "gcm")).identity(java.util.List.of("alice", "bob")).pageSize(50).build());
         assertThat(page.getBindings()).hasSize(1);
         assertThat(page.getBindings().get(0).getBindingType()).isEqualTo("apn");
 
         RecordedRequest listReq = recorded.removeFirst();
         assertThat(listReq.method).isEqualTo("GET");
         assertThat(listReq.path).isEqualTo("/v1/Services/" + IS_SID + "/Bindings");
-        WireAssert.exactPairs(listReq.query, "BindingType=apn", "Identity=alice", "PageSize=50");
+        WireAssert.exactPairs(listReq.query, "BindingType=apn", "BindingType=gcm", "Identity=alice", "Identity=bob", "PageSize=50");
 
         String fetchBody = "{\"sid\":\"" + BS_SID + "\","
                 + "\"chat_service_sid\":\"" + IS_SID + "\","

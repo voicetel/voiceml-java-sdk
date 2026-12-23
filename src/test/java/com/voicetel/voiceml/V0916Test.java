@@ -42,7 +42,7 @@ class V0916Test {
     @Test
     void vendoredSpecHasCurrentVersionCountsAndPublicUrls() throws IOException {
         JsonNode spec = spec();
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.18");
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.19");
         assertThat(spec.path("paths").size()).isEqualTo(201);
         int operations = 0;
         for (JsonNode path : spec.path("paths")) {

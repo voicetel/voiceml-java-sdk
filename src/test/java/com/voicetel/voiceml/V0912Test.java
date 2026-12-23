@@ -98,7 +98,7 @@ class V0912Test {
             spec = MAPPER.readTree(in);
         }
 
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.18");
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.19");
         JsonNode delete = spec.path("paths").path("/v1/Archives/{Date}/Calls/{Sid}").path("delete");
         assertThat(delete.path("operationId").asText()).isEqualTo("voice.v1.archives.delete");
         assertThat(delete.path("tags")).extracting(JsonNode::asText).containsExactly("VoiceV1ArchivedCall");
