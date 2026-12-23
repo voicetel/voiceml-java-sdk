@@ -271,7 +271,7 @@ class V098Test {
                             .identity("alice").page(1).pageSize(5).pageToken("PT1").build());
             client.conversationsV1().services().scope("IS1").bindings().list(
                     ListConversationsV1ServiceBindingsParams.builder()
-                            .identity("alice").page(1).pageSize(5).pageToken("PT1").build());
+                            .identity(java.util.List.of("alice")).page(1).pageSize(5).pageToken("PT1").build());
 
             assertThat(mock.requests).extracting(r -> r.rawPath).containsExactly(
                     "/v1/Conversations", "/v1/ByocTrunks", "/v1/PhoneNumbers/Countries", "/v2/Voice/Countries",
