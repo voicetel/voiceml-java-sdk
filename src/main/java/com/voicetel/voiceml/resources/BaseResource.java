@@ -60,7 +60,7 @@ abstract class BaseResource {
 
     /**
      * Build {@code /2010-04-01/Accounts/{AccountSid}/{parts…}.json}. Every part is encoded with
-     * {@link #seg(String)}; the {@code .json} suffix is part of every such route in the spec.
+     * {@code seg(String)}; the {@code .json} suffix is part of every such route in the spec.
      */
     protected String accountPath(String... parts) {
         return accountPathWithSuffix(".json", parts);

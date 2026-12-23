@@ -5,6 +5,16 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 [Semantic Versioning](https://semver.org/). Earlier releases are described on the
 [GitHub Releases](https://github.com/voicetel/voiceml-java-sdk/releases) page.
 
+## [Unreleased]
+
+### Changed
+
+- Declare Maven 3.9.0 as the minimum build version through Maven Enforcer 3.7.0,
+  eliminating version-plugin diagnostics about missing build requirements.
+- Update Maven Source Plugin to 3.5.0.
+- Add JDK 25 to the test matrix and correct an internal Javadoc reference flagged
+  by its stricter doclint checks.
+
 ## [0.9.18] - 2026-12-23
 
 This release includes the canonical 0.9.18 API changes.
