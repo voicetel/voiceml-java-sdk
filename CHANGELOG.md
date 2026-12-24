@@ -15,6 +15,24 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - Add JDK 25 to the test matrix and correct an internal Javadoc reference flagged
   by its stricter doclint checks.
 
+## [0.9.20] - 2026-12-24
+
+This source snapshot includes the canonical 0.9.20 API changes.
+
+### Added
+
+- `client.sip().credentialLists().deleteProvisionCode(...)` revokes an unused or previously
+  redeemed provisioning grant with a bodyless `DELETE` and a 204 success response. Unknown,
+  foreign, mismatched and already-revoked grants use the canonical 404 response; revocation does
+  not rotate the SIP password or disconnect a phone that already redeemed the code.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.20
+  (canonical snapshot SHA-256 `7f67ea08224056f2c0c42935ed27a88c308690185a56cbe253c75d6408599dda`;
+  vendored fixture SHA-256 `d1db8af1c775f0d4820dc42275024baf17533f60e616cb04aa92a5752fbf0260`),
+  covering 202 paths and 356 operations.
+
 ## [0.9.19] - 2026-12-23
 
 This release includes the canonical 0.9.19 API changes.

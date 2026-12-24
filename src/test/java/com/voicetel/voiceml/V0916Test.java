@@ -42,15 +42,15 @@ class V0916Test {
     @Test
     void vendoredSpecHasCurrentVersionCountsAndPublicUrls() throws IOException {
         JsonNode spec = spec();
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.19");
-        assertThat(spec.path("paths").size()).isEqualTo(201);
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.20");
+        assertThat(spec.path("paths").size()).isEqualTo(202);
         int operations = 0;
         for (JsonNode path : spec.path("paths")) {
             for (String method : List.of("get", "post", "put", "patch", "delete")) {
                 if (path.has(method)) operations++;
             }
         }
-        assertThat(operations).isEqualTo(355);
+        assertThat(operations).isEqualTo(356);
         assertThat(spec.path("info").path("contact").path("url").asText())
                 .isEqualTo("https://voiceml.voicetel.com");
         assertThat(spec.path("servers")).hasSize(1);
