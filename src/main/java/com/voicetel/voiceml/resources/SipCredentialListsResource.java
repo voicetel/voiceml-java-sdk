@@ -116,4 +116,18 @@ public final class SipCredentialListsResource extends BaseResource {
         return decode(transport.request("POST", accountPath("SIP", "CredentialLists", credentialListSid,
                 "Credentials", credentialSid, "ProvisionCodes"), null, form), SipProvisionCode.class);
     }
+
+    /**
+     * Revoke an unused or previously redeemed activation grant. Unknown, foreign, mismatched and
+     * already-revoked grants all produce the canonical 404. Revocation does not rotate the SIP
+     * password or disconnect a phone that already redeemed the code.
+     *
+     * @param credentialListSid the parent credential-list SID
+     * @param credentialSid the credential SID
+     * @param provisionCodeSid the provisioning grant SID
+     */
+    public void deleteProvisionCode(String credentialListSid, String credentialSid, String provisionCodeSid) {
+        transport.request("DELETE", accountPath("SIP", "CredentialLists", credentialListSid,
+                "Credentials", credentialSid, "ProvisionCodes", provisionCodeSid), null, null);
+    }
 }
