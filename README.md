@@ -2,7 +2,7 @@
 
 The official Java client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/), VoiceTel's Twilio-compatible voice and messaging API, with typed Jackson models on the standard `java.net.http` transport.
 
-![Version](https://img.shields.io/badge/version-0.9.20-blue)
+![Version](https://img.shields.io/badge/version-0.9.21-blue)
 ![Java](https://img.shields.io/badge/java-11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-green)
 [![CI](https://github.com/voicetel/voiceml-java-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/voicetel/voiceml-java-sdk/actions/workflows/ci.yml)
@@ -30,7 +30,7 @@ The official Java client for the [VoiceML REST API](https://voicetel.com/docs/ap
 
 ## ✨ Features
 
-- **Verified source snapshot:** at [`v0.9.20`](https://github.com/voicetel/voiceml-java-sdk/releases/tag/v0.9.20), the spec-driven contract test covers **356 of 356 operations** in the vendored OpenAPI 0.9.20 document. It calls every public method against mock hosts and checks the path, host, auth, parameters and response models against the spec.
+- **Verified source snapshot:** at [`v0.9.20`](https://github.com/voicetel/voiceml-java-sdk/releases/tag/v0.9.20), the spec-driven contract test covers **361 of 361 operations** in the vendored OpenAPI 0.9.21 document. It calls every public method against mock hosts and checks the path, host, auth, parameters and response models against the spec.
 - **Offline conformance:** **229/229 fixtures** pass (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - **Typed models** for every request and response. Unknown response fields are ignored, and an enum value this SDK version does not know yet decodes to `UNKNOWN` instead of failing.
 - **Standard runtime.** Built on `java.net.http.HttpClient` (Java 11+). The only runtime dependencies are `jackson-databind`, `jackson-core` and `jackson-annotations`, kept aligned through `jackson-bom`. The jar declares `Automatic-Module-Name: com.voicetel.voiceml`.
@@ -47,23 +47,23 @@ The official Java client for the [VoiceML REST API](https://voicetel.com/docs/ap
 <dependency>
   <groupId>com.voicetel</groupId>
   <artifactId>voiceml</artifactId>
-  <version>0.9.20</version>
+  <version>0.9.21</version>
 </dependency>
 ```
 
 ### Gradle (Groovy DSL)
 
 ```groovy
-implementation 'com.voicetel:voiceml:0.9.20'
+implementation 'com.voicetel:voiceml:0.9.21'
 ```
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("com.voicetel:voiceml:0.9.20")
+implementation("com.voicetel:voiceml:0.9.21")
 ```
 
-Requires Java 11 or later. The latest release on Maven Central is 0.9.20. Changes since 0.9.5, including the breaking ones, are listed under **0.9.8**, **0.9.9**, **0.9.11**, and **0.9.20** in [CHANGELOG.md](CHANGELOG.md).
+Requires Java 11 or later. The latest release on Maven Central is 0.9.20. Changes since 0.9.5, including the breaking ones, are listed under **0.9.8**, **0.9.9**, **0.9.11**, **0.9.20**, and **0.9.21** in [CHANGELOG.md](CHANGELOG.md).
 
 ## 🏁 Quickstart
 
@@ -136,6 +136,7 @@ The client is thread-safe; build one and reuse it. Neither `toString()` of the c
 | Exports | `client.exports()` | list, download one day's archive |
 | SIP | `client.sip()` | domains (+ credential-list and IP-ACL mappings), credential lists (+ credentials and provision-code mint/revoke), IP access control lists (+ IP addresses), registrations |
 | Routes v2 | `client.routesV2()` | phone numbers, SIP domains |
+| Voice v2 Recording Configurations | `client.voiceV2RecordingConfigurations()` | CRUD on `/v2/Configurations/Recording` (JSON, `content`/`meta` list) |
 | Voice v1 | `client.voiceV1()` | BYOC trunks, connection policies (+ targets), IP records, source IP mappings, dialing-permission settings; archived-call deletion via `archivedCalls()` and Calls Day list/fetch via `exportDays()` |
 | Monitor v1 | `client.monitorV1().alerts()` | list (`LogLevel`, `StartDate`, `EndDate`, single `PageSize`-limited page), fetch (with stored request/response detail) |
 | Pricing | `client.pricing()` | read-only `v1`/`v2` voice, messaging, phone-number and trunking prices |

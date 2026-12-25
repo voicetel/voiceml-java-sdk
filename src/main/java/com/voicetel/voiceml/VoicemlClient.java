@@ -28,6 +28,7 @@ import com.voicetel.voiceml.resources.SipResource;
 import com.voicetel.voiceml.resources.TranscriptionsResource;
 import com.voicetel.voiceml.resources.UsageRecordsResource;
 import com.voicetel.voiceml.resources.VoiceV1Resource;
+import com.voicetel.voiceml.resources.VoiceV2RecordingConfigurationsResource;
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -99,6 +100,7 @@ public final class VoicemlClient {
     private final SipResource sip;
     private final RoutesV2Resource routesV2;
     private final VoiceV1Resource voiceV1;
+    private final VoiceV2RecordingConfigurationsResource voiceV2RecordingConfigurations;
     private final MonitorV1Resource monitorV1;
     private final ConversationsV1Resource conversationsV1;
     private final AssistantsV1Resource assistantsV1;
@@ -135,6 +137,7 @@ public final class VoicemlClient {
         this.sip = new SipResource(transport);
         this.routesV2 = new RoutesV2Resource(transport);
         this.voiceV1 = new VoiceV1Resource(transport);
+        this.voiceV2RecordingConfigurations = new VoiceV2RecordingConfigurationsResource(transport);
         this.monitorV1 = new MonitorV1Resource(transport);
         this.conversationsV1 = new ConversationsV1Resource(conversationsTransport);
         this.assistantsV1 = new AssistantsV1Resource(transport);
@@ -266,6 +269,11 @@ public final class VoicemlClient {
     /** @return Voice v1 ({@code /v1/ByocTrunks}, connection policies, IP records, settings) */
     public VoiceV1Resource voiceV1() {
         return voiceV1;
+    }
+
+    /** @return Voice v2 Recording Configurations ({@code /v2/Configurations/Recording}) */
+    public VoiceV2RecordingConfigurationsResource voiceV2RecordingConfigurations() {
+        return voiceV2RecordingConfigurations;
     }
 
     /** @return Monitor v1 ({@code /v1/Alerts}) */
