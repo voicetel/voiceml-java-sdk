@@ -147,7 +147,8 @@ public final class VoicemlClient {
     /**
      * A client that sends the optional {@code Idempotency-Key} header on every {@code POST} to an
      * operation that declares it (every {@code /2010-04-01} {@code POST} except the SIP Domain
-     * recording settings update); other requests are unchanged. The copy shares this client's
+     * recording settings update and the SIP Domain message-waiting update); other requests are
+     * unchanged. The copy shares this client's
      * configuration and HTTP connection pool.
      *
      * <p>After a completed request answers 2xx, 3xx or 4xx, a later request with the same key and

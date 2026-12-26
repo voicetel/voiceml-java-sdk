@@ -14,8 +14,10 @@ import com.voicetel.voiceml.models.SipDomainList;
 import com.voicetel.voiceml.models.SipDomainMapping;
 import com.voicetel.voiceml.models.SipDomainRecording;
 import com.voicetel.voiceml.models.SipIpAccessControlListMappingList;
+import com.voicetel.voiceml.models.SipMessageWaiting;
 import com.voicetel.voiceml.models.UpdateSipDomainRecordingRequest;
 import com.voicetel.voiceml.models.UpdateSipDomainRequest;
+import com.voicetel.voiceml.models.UpdateSipMessageWaitingRequest;
 
 import java.util.Map;
 
@@ -83,6 +85,28 @@ public final class SipDomainsResource extends BaseResource {
                 transport.request(
                         "POST", accountPath("SIP", "Domains", domainSid, "Recording"), null, form),
                 SipDomainRecording.class);
+    }
+
+    /** @return a SIP domain user's voicemail message-waiting counts */
+    public SipMessageWaiting fetchMessageWaiting(String domainSid, String username) {
+        return decode(transport.request("GET",
+                accountPath("SIP", "Domains", domainSid, "MessageWaiting", username), null, null),
+                SipMessageWaiting.class);
+    }
+
+    /** Report a SIP domain user's voicemail message-waiting counts. */
+    public SipMessageWaiting updateMessageWaiting(String domainSid, String username,
+            UpdateSipMessageWaitingRequest body) {
+        Map<String, Object> form = body != null ? body.toForm() : null;
+        return decode(transport.request("POST",
+                accountPath("SIP", "Domains", domainSid, "MessageWaiting", username), null, form),
+                SipMessageWaiting.class);
+    }
+
+    /** Forget a SIP domain user's message-waiting counts and turn the lamp off. */
+    public void deleteMessageWaiting(String domainSid, String username) {
+        transport.request("DELETE",
+                accountPath("SIP", "Domains", domainSid, "MessageWaiting", username), null, null);
     }
 
     // --- /SIP/Domains/{Sid}/CredentialListMappings (historical) ------------

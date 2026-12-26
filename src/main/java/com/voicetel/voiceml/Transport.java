@@ -176,7 +176,9 @@ public final class Transport {
     /**
      * Whether an operation declares the optional {@code Idempotency-Key} request header: every
      * {@code /2010-04-01} {@code POST} except the SIP Domain recording settings update
-     * ({@code POST /Accounts/{AccountSid}/SIP/Domains/{Sid}/Recording.json}).
+     * ({@code POST /Accounts/{AccountSid}/SIP/Domains/{Sid}/Recording.json}) and the SIP Domain
+     * message-waiting update
+     * ({@code POST /Accounts/{AccountSid}/SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json}).
      *
      * @param method the HTTP method
      * @param path the request path, starting at {@code /2010-04-01}
@@ -191,8 +193,11 @@ public final class Transport {
             return true;
         }
         String[] parts = path.substring(prefix.length()).split("/", -1);
-        return !(parts.length == 5 && parts[1].equals("SIP") && parts[2].equals("Domains")
-                && parts[4].equals("Recording.json"));
+        boolean recording = parts.length == 5 && parts[1].equals("SIP") && parts[2].equals("Domains")
+                && parts[4].equals("Recording.json");
+        boolean messageWaiting = parts.length == 6 && parts[1].equals("SIP") && parts[2].equals("Domains")
+                && parts[4].equals("MessageWaiting") && parts[5].endsWith(".json");
+        return !(recording || messageWaiting);
     }
 
     /**
