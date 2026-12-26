@@ -15,6 +15,27 @@ format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - Add JDK 25 to the test matrix and correct an internal Javadoc reference flagged
   by its stricter doclint checks.
 
+## [0.9.22] - 2026-12-26
+
+This source snapshot includes the canonical 0.9.22 API changes.
+
+### Added
+
+- `client.sip().domains()` message-waiting counts: `fetchMessageWaiting`,
+  `updateMessageWaiting` (typed `UpdateSipMessageWaitingRequest` with `NewMessages`/`OldMessages`,
+  0-99999, at least one) and `deleteMessageWaiting`, with the `SipMessageWaiting` model, for
+  `/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json`
+  (`sip_message_waiting.*`).
+
+### Changed
+
+- The message-waiting `POST` does not declare `Idempotency-Key`, so
+  `withIdempotencyKey(...)` does not send the header on it.
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.22
+  (canonical snapshot SHA-256 `3c3a1f2c93ff9c1ac8c3fd2fec95cdf1da0bf1ed0627dbb9bba347ac02886266`;
+  vendored fixture SHA-256 `2475aaa684b36d134e0a7fec817b881ef3a1d55ff48561fa0ebdf1d6db12624b`),
+  covering 205 paths and 364 operations.
+
 ## [0.9.21] - 2026-12-25
 
 This source snapshot includes the canonical 0.9.21 API changes.
