@@ -123,7 +123,7 @@ class V0922Test {
             spec = MAPPER.readTree(in);
         }
 
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.22");
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.24");
         JsonNode path = spec.path("paths").path(TEMPLATE_PATH);
         assertThat(path.path("get").path("operationId").asText()).isEqualTo("sip_message_waiting.fetch");
         assertThat(path.path("post").path("operationId").asText()).isEqualTo("sip_message_waiting.update");

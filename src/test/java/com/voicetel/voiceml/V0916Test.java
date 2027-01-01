@@ -42,20 +42,34 @@ class V0916Test {
     @Test
     void vendoredSpecHasCurrentVersionCountsAndPublicUrls() throws IOException {
         JsonNode spec = spec();
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.22");
-        assertThat(spec.path("paths").size()).isEqualTo(205);
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.24");
+        assertThat(spec.path("paths").size()).isEqualTo(207);
         int operations = 0;
         for (JsonNode path : spec.path("paths")) {
             for (String method : List.of("get", "post", "put", "patch", "delete")) {
                 if (path.has(method)) operations++;
             }
         }
-        assertThat(operations).isEqualTo(364);
+        assertThat(operations).isEqualTo(366);
         assertThat(spec.path("info").path("contact").path("url").asText())
                 .isEqualTo("https://voiceml.voicetel.com");
         assertThat(spec.path("servers")).hasSize(1);
         assertThat(spec.path("servers").get(0).path("url").asText())
                 .isEqualTo("https://voiceml.voicetel.com");
+    }
+
+    @Test
+    void vendoredSpecHasCanonical0924BalanceDescriptions() throws IOException {
+        JsonNode properties = spec().path("paths")
+                .path("/2010-04-01/Accounts/{AccountSid}/Balance.json")
+                .path("get").path("responses").path("200").path("content")
+                .path("application/json").path("schema").path("properties");
+        assertThat(properties.path("balance").path("description").asText()).isEqualTo(
+                "The balance of the Account, in units specified by the currency. Live from carrier billing "
+                        + "when the billing bridge answers; otherwise the fallback stub value 0.00.");
+        assertThat(properties.path("currency").path("description").asText()).isEqualTo(
+                "The units of currency for the account balance. Live from carrier billing when the billing bridge "
+                        + "answers; otherwise the fallback stub value USD.");
     }
 
     @Test
