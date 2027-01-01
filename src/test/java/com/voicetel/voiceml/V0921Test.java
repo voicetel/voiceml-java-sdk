@@ -154,7 +154,7 @@ class V0921Test {
             assertThat(in).isNotNull();
             spec = MAPPER.readTree(in);
         }
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.22");
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.24");
         JsonNode col = spec.path("paths").path(ROOT);
         JsonNode item = spec.path("paths").path(ROOT + "/{IdOrUniqueName}");
         assertThat(col.path("get").path("operationId").asText()).isEqualTo("voice.v2.recordingConfigurations.list");

@@ -62,8 +62,8 @@ class V098Test {
 
     @Test
     void vendoredSpecIsCanonical099() throws IOException {
-        assertThat(spec().path("info").path("version").asText()).isEqualTo("0.9.22");
-        assertThat(Version.VERSION).isEqualTo("0.9.22");
+        assertThat(spec().path("info").path("version").asText()).isEqualTo("0.9.24");
+        assertThat(Version.VERSION).isEqualTo("0.9.24");
     }
 
     @Test
