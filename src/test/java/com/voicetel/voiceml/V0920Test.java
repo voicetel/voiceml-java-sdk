@@ -68,7 +68,7 @@ class V0920Test {
             spec = MAPPER.readTree(in);
         }
 
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.24");
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.25");
         JsonNode operation = spec.path("paths").path(TEMPLATE_PATH).path("delete");
         assertThat(operation.path("operationId").asText())
                 .isEqualTo("sip_credentials.provision_codes.delete");
