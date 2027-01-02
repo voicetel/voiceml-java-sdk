@@ -7,6 +7,7 @@ import com.voicetel.voiceml.models.ConversationsV1ConversationMessageChannelMeta
 import com.voicetel.voiceml.models.ConversationsV1ConversationMessageReceipt;
 import com.voicetel.voiceml.models.ConversationsV1ServiceConversationMessageReceipt;
 import com.voicetel.voiceml.models.ConversationsV1ServiceUserConversation;
+import com.voicetel.voiceml.models.ConversationsV1ServiceWebhookConfiguration;
 import com.voicetel.voiceml.models.CreateConversationsV1ConversationScopedWebhookRequest;
 import com.voicetel.voiceml.models.CreateConversationsV1ServiceConversationScopedWebhookRequest;
 import com.voicetel.voiceml.models.UpdateConversationsV1ConversationScopedWebhookRequest;
@@ -42,7 +43,7 @@ class V0916Test {
     @Test
     void vendoredSpecHasCurrentVersionCountsAndPublicUrls() throws IOException {
         JsonNode spec = spec();
-        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.24");
+        assertThat(spec.path("info").path("version").asText()).isEqualTo("0.9.25");
         assertThat(spec.path("paths").size()).isEqualTo(207);
         int operations = 0;
         for (JsonNode path : spec.path("paths")) {
@@ -70,6 +71,18 @@ class V0916Test {
         assertThat(properties.path("currency").path("description").asText()).isEqualTo(
                 "The units of currency for the account balance. Live from carrier billing when the billing bridge "
                         + "answers; otherwise the fallback stub value USD.");
+    }
+
+    @Test
+    void vendoredSpecHasCanonical0925NullableWebhookMethod() throws IOException {
+        JsonNode method = spec().path("components").path("schemas")
+                .path("ConversationsV1ServiceWebhookConfiguration").path("properties").path("method");
+        assertThat(method.path("type").toString()).isEqualTo("[\"string\",\"null\"]");
+        assertThat(method.path("enum").toString()).isEqualTo("[\"GET\",\"POST\",null]");
+
+        ConversationsV1ServiceWebhookConfiguration configuration = MAPPER.readValue(
+                "{\"method\":null}", ConversationsV1ServiceWebhookConfiguration.class);
+        assertThat(configuration.getMethod()).isNull();
     }
 
     @Test
